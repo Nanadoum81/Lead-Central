@@ -1,0 +1,13 @@
+# Lead Central
+
+> Lead Central is the hub for public-record lead businesses in Arizona. Every lead business, under one roof: fresh, verified leads pulled from public records and delivered to the businesses that act on them first.
+
+## Businesses
+- [Permit Central Arizona](https://leadcentralaz.com/permit-central.html): yesterday's building permits for your trade and cities, in your inbox at 7 AM.
+- [Code Enforcement Leads](https://leadcentralaz.com/code-enforcement.html): fresh city code-violation cases across 5 verified Arizona cities — distressed properties and motivated sellers, straight from city case files.
+- [Authority Leads](https://leadcentralaz.com/authority-leads.html): brand-new trucking carriers whose FMCSA authority is still pending because no insurance filing is on record.
+- [Licensee Directory](https://leadcentralaz.com/licensee-directory.html): Arizona licensing-board licensees, verified one by one.
+
+## Contact
+- Website: https://leadcentralaz.com/
+- LinkedIn: https://www.linkedin.com/company/lead-central-one/

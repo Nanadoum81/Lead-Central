@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Green Light logo concept 13 mark">
+<g id="mark">
+<rect x="54" y="10" width="52" height="118" rx="16" fill="#0E2A47"/>
+<circle cx="80" cy="37" r="9" fill="#FFFFFF"/>
+<circle cx="80" cy="69" r="9" fill="#FFFFFF"/>
+<circle cx="80" cy="101" r="14" fill="none" stroke="#25B06A" stroke-width="3.5"/>
+<circle cx="80" cy="101" r="9.5" fill="#25B06A"/>
+<path d="M14 146 H146" fill="none" stroke="#0E2A47" stroke-width="6" stroke-linecap="round"/>
+<path d="M38 146 H60 M70 146 H92 M102 146 H124" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
