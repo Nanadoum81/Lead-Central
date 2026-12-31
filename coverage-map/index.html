@@ -4,106 +4,128 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lead Central — National Coverage Map</title>
-<meta name="description" content="Where Lead Central permit data is live and what is next.">
-<meta property="og:type" content="website">
+<meta name="description" content="Verified public building permit feeds across the U.S., showing live markets and ranked build order.">
+<link rel="icon" type="image/png" href="../crm/assets/lead-central-favicon-v2.png">
 <meta property="og:title" content="Lead Central — National Coverage Map">
-<meta property="og:description" content="Where Lead Central permit data is live and what is next.">
-<meta property="og:url" content="https://leadcentralaz.com/coverage-map/">
+<meta property="og:description" content="Verified public building permit feeds across the U.S., showing live markets and ranked build order.">
 <meta property="og:image" content="https://leadcentralaz.com/assets/lead-central-og-v2.png">
-<link rel="canonical" href="https://leadcentralaz.com/coverage-map/">
-
+<link rel="stylesheet" href="../crm/site.css">
 <style>
-  :root{
-    --ink:#0a0d12; --panel:#12161f; --panel2:#171c28; --line:#262d3d;
-    --text:#e9e7de; --muted:#9aa3b2; --gold:#d9a441; --gold-ink:#171106;
-    --live:#e3b341; --ranked:#12805f; --partial:#5c4718; --unmapped:#1b202a;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html,body{background:var(--ink); color:var(--text);
-    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-  .wrap{max-width:1180px; margin:0 auto; padding:28px 18px 40px;}
-  header h1{font-size:clamp(24px,4vw,38px); letter-spacing:.5px; font-weight:800;}
-  header h1 .gold{color:var(--gold);}
-  header p.sub{color:var(--muted); margin-top:8px; font-size:clamp(13px,2vw,16px); line-height:1.5;}
-  header p.sub b{color:var(--text);}
-  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px;}
-  .chip{background:var(--panel); border:1px solid var(--line); border-radius:999px;
-    padding:7px 13px; font-size:13px; color:var(--muted);}
-  .chip b{color:var(--gold); font-size:14px;}
-  .legend{display:flex; flex-wrap:wrap; gap:8px 18px; margin:16px 0 20px; font-size:13px; color:var(--muted);}
-  .legend span{display:inline-flex; align-items:center; gap:7px;}
-  .sw{width:16px; height:16px; border-radius:4px; border:1px solid var(--line); display:inline-block;}
-  .sw.live{background:var(--live);} .sw.ranked{background:var(--ranked);}
-  .sw.partial{background:var(--partial);}
-  .sw.unmapped{background:var(--unmapped);}
-  .map-scroll{overflow-x:auto; padding-bottom:6px;}
-  .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:5px; min-width:620px;}
-  .tile{appearance:none; border:1px solid var(--line); border-radius:8px; cursor:pointer;
-    min-height:48px; font:inherit; font-weight:700; font-size:14px; letter-spacing:.5px;
-    display:flex; align-items:center; justify-content:center; color:var(--text);
-    transition:transform .08s ease, outline-color .08s ease;}
-  .tile:hover{transform:translateY(-1px);}
-  .tile:focus-visible{outline:2px solid var(--gold); outline-offset:1px;}
-  .tile.sel{outline:2px solid var(--gold); outline-offset:1px;}
-  .tile.live{background:linear-gradient(160deg,#f0c35c,var(--live)); color:var(--gold-ink); border-color:#8a6a1d;}
-  .tile.ranked{background:var(--ranked); color:#eafff5;}
-  .tile.partial{background:var(--partial); color:#f2ddab;}
-  .tile.unmapped{background:var(--unmapped); color:#77808f;}
-  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px;
-    padding:22px; margin-top:22px;}
-  .panel .status{display:inline-block; font-size:11px; font-weight:800; letter-spacing:1.2px;
-    padding:5px 10px; border-radius:999px; text-transform:uppercase; margin-bottom:10px;}
-  .st-live{background:var(--live); color:var(--gold-ink);}
-  .st-ranked{background:var(--ranked); color:#eafff5;}
-  .st-partial{background:var(--partial); color:#f2ddab;}
-  .st-unmapped{background:var(--unmapped); color:#9aa3b2;}
-  .panel h2{font-size:clamp(20px,3vw,27px); font-weight:800;}
-  .panel h2 .rank{color:var(--gold); font-size:.62em; font-weight:700; letter-spacing:.5px; display:block; margin-top:4px;}
-  .rows{margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:0 28px;}
-  .row{padding:10px 0; border-top:1px solid var(--line);}
-  .row .k{font-size:11px; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); margin-bottom:4px;}
-  .row .v{font-size:15px; line-height:1.45;}
-  .note{margin-top:16px; color:var(--muted); font-size:14px; line-height:1.6; border-top:1px solid var(--line); padding-top:14px;}
-  .note b{color:var(--text);}
-  footer{margin-top:30px; padding-top:16px; border-top:1px solid var(--line);
-    color:var(--muted); font-size:13px; text-align:center; line-height:1.6;}
-  @media (max-width:640px){
-    .rows{grid-template-columns:1fr;}
-    .grid{min-width:560px;}
-    .tile{min-height:44px; font-size:13px;}
-  }
+.cov-chips{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.cov-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#E5EDF5;padding:7px 14px;border-radius:999px;font-size:13.5px}
+.cov-chip b{color:var(--gold-light)}
+.cov-legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px;font-size:13.5px;color:var(--navy);font-weight:600}
+.cov-legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:13px;height:13px;border-radius:4px}
+.sw.live{background:#166534}.sw.ranked{background:#D9A748}.sw.partial{background:#64748B}.sw.unmapped{background:#E4DCC8}
+.map-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(11,minmax(44px,1fr));gap:6px;min-width:560px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;font-weight:700;font-size:13px;transition:transform .12s ease,box-shadow .12s ease;background:#F4EFE2;color:var(--muted)}
+.tile:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(10,31,54,.12)}
+.tile.live{background:#166534;border-color:#14532D;color:#fff}
+.tile.ranked{background:#0E2A47;border-color:#0A1F36;color:#F8E1AC}
+.tile.partial{background:#E2E8F0;border-color:#CBD5E1;color:#334155}
+.tile.unmapped{background:#FAF6EC;border-color:#E4DCC8;color:#7B8794}
+.tile.selected,.tile[aria-pressed="true"]{outline:3px solid var(--gold);outline-offset:1px}
+.panel{margin-top:22px;background:#fff;border:1px solid var(--line-soft);border-radius:16px;padding:24px 26px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 8px;font-family:var(--serif);font-size:26px;color:var(--navy)}
+.panel .badge,.panel .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-right:8px;background:var(--paper-deep);color:var(--navy)}
+.panel .badge.live{background:#E6F4EC;color:#166534}
+.panel .badge.ranked{background:#FBF3D6;color:#7A5B06}
+.panel .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.panel .meta div{background:var(--paper);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px}
+.panel .meta b,.panel .meta small{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.panel .note{margin-top:14px;color:#3B4C5E;font-size:14.5px}
+@media (max-width:760px){.panel .meta{grid-template-columns:1fr}}
 </style>
-<link rel="icon" type="image/png" href="/assets/lead-central-favicon-v2.png">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Lead Central — <span class="gold">National Coverage Map</span></h1>
-    <p class="sub">Live feeds pull nightly. <b>Dec 29, 2026 production: 2,657 permits, 13 subscribers, 13/13 sent.</b>
-    Every market below was verified feed-by-feed on Dec 29, 2026 — tap a state for its dataset, cadence, and build-order rank.</p>
-    <div class="chips">
-      <span class="chip"><b>2</b>&nbsp;states live today</span>
-      <span class="chip"><b>15</b>&nbsp;adapters ranked in the build order</span>
-      <span class="chip"><b>81,495</b>&nbsp;contractor establishments mapped (CBP 2023)</span>
-      <span class="chip"><b>0</b>&nbsp;feeds requiring an API key</span>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="Lead Central home">
+      <img src="../crm/assets/lead-central-logo-v2-transparent-white.png" alt="Lead Central" width="1430" height="380">
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="siteNav" aria-label="Primary">
+      <a href="../demo/">Sample leads</a>
+      <a href="../crm/">Client workspace</a>
+      <a href="../dashboard/dashboard.html">Markets</a>
+      <a href="../case/">How it works</a>
+      <a href="../index.html#pricing">Pricing</a>
+      <a class="cta" href="../permit-central.html#order">Get started</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">National expansion · Verified public feeds</span>
+    <h1>Lead Central <em>Coverage Map</em></h1>
+    <p class="lead">Live permit feeds run nightly. Every state below shows its verified dataset, cadence, and build-order rank — tap any state tile for full details.</p>
+    <div class="cov-chips">
+      <span class="cov-chip"><b>2</b> states live today (AZ &amp; CT)</span>
+      <span class="cov-chip"><b>NYC</b> 1,628 permits verified (7 days)</span>
+      <span class="cov-chip"><b>15</b> feeds ranked in build order</span>
+      <span class="cov-chip"><b>0</b> feeds requiring an API key</span>
     </div>
-    <div class="legend">
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="cov-legend">
       <span><i class="sw live"></i>Live — running today</span>
       <span><i class="sw ranked"></i>Verified feed — in build order</span>
-      <span><i class="sw partial"></i>Feed exists — partial / not lead-grade</span>
+      <span><i class="sw partial"></i>Feed exists — partial</span>
       <span><i class="sw unmapped"></i>Not yet mapped</span>
     </div>
-  </header>
+    <div class="box">
+      <div class="map-scroll"><div class="grid" id="grid"></div></div>
+      <noscript><p style="color:var(--muted);margin-top:12px">Enable JavaScript to explore the coverage map. Arizona and Connecticut (Hartford) are live, and New York City has verified permit data.</p></noscript>
+    </div>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+</section>
 
-  <div class="map-scroll"><div class="grid" id="grid"></div></div>
-  <noscript><p style="color:var(--muted);margin-top:12px;">Enable JavaScript to explore the map. Arizona and Connecticut (Hartford) are live; the ranked build order is NYC, Philadelphia, Miami-Dade, Washington DC, Boston, Buffalo, Orlando, Cary NC, Raleigh, Pittsburgh, then alternates Baltimore, Hillsborough County FL, Prince George's County MD, Mecklenburg County NC, and Fairfax County VA.</p></noscript>
-
-  <section class="panel" id="panel" aria-live="polite"></section>
-
-  <footer>Lead Central · Built and operated by Emmanuel Nanadoum · Data as of December 29, 2026<br>
-  Feed survey: Eastern Seaboard (ME → FL), verified Dec 29, 2026 · Concentration: U.S. Census Bureau, County Business Patterns 2023 (NAICS 238160 roofing, 238220 plumbing/HVAC, 238210 electrical)</footer>
-</div>
-
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <img src="../crm/assets/lead-central-logo-v2-transparent-white.png" alt="Lead Central" width="1430" height="380">
+        <p style="margin:0;max-width:44ch">Permit leads for contractors across the U.S. Public permit records, tagged by trade and territory, delivered every morning.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../demo/">Sample leads</a></li>
+          <li><a href="../crm/">Client workspace</a></li>
+          <li><a href="../dashboard/dashboard.html">Markets dashboard</a></li>
+          <li><a href="../case/">How it works</a></li>
+          <li><a href="../coverage-map/">Coverage map</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Feeds &amp; Plans</h4>
+        <ul>
+          <li><a href="../permit-central.html">Permit Central</a></li>
+          <li><a href="../authority-leads.html">Authority Leads</a></li>
+          <li><a href="../code-enforcement.html">Code Enforcement</a></li>
+          <li><a href="../licensee-directory.html">Licensee Directory</a></li>
+          <li><a href="../index.html#pricing">Pricing</a></li>
+          <li><a href="../permit-central.html#order">Order</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">Every lead is a public record with its city or agency, permit or case number, and issue date, so you can verify it on the official portal. Lead Central is not affiliated with any government agency. Payment is by official Lead Central invoice, payable by ACH bank transfer or domestic wire.</p>
+  </div>
+</footer>
+<script src="../app.js"></script>
 <script>
 var DATA = {
 /* LIVE */

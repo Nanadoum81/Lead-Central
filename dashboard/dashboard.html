@@ -17,11 +17,24 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<header class="site-head"><div class="wrap">
-<a class="brand" href="https://leadcentralaz.com/" aria-label="Lead Central home"><img src="../crm/assets/lead-central-logo-v2-transparent-white.png" alt="Lead Central" width="1430" height="380"></a>
-<button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<nav id="siteNav" aria-label="Main"><a href="../demo/">Sample leads</a><a href="../crm/">Client workspace</a><a href="../dashboard/dashboard.html" class="on">Markets dashboard</a><a href="../case/">How it works</a><a class="cta" href="https://leadcentralaz.com/permit-central.html#order">Get started</a></nav>
-</div></header>
+<header class="site-head">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="Lead Central home">
+      <img src="../crm/assets/lead-central-logo-v2-transparent-white.png" alt="Lead Central" width="1430" height="380">
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="siteNav" aria-label="Primary">
+      <a href="../demo/">Sample leads</a>
+      <a href="../crm/">Client workspace</a>
+      <a href="../dashboard/dashboard.html" aria-current="page">Markets</a>
+      <a href="../case/">How it works</a>
+      <a href="../index.html#pricing">Pricing</a>
+      <a class="cta" href="../permit-central.html#order">Get started</a>
+    </nav>
+  </div>
+</header>
 <main id="main">
 <section class="hero" style="padding-bottom:64px"><div class="wrap">
 <p class="eyebrow">Markets dashboard · Data through Dec 30, 2026</p>
@@ -74,11 +87,39 @@
 
 <section class="block" style="padding-top:0"><div class="wrap"><div class="cta-band"><div><h2>Get these leads for your trade</h2><p>Choose your trade and territory, and your morning list starts with the next run.</p></div><div class="hero-actions"><a class="btn gold" href="https://leadcentralaz.com/permit-central.html#order">Get started</a><a class="btn ghost" href="../crm/#account">See plans</a></div></div></div></section>
 </main>
-<footer class="site-foot"><div class="wrap">
-<div><img src="../crm/assets/lead-central-logo-v2-transparent-white.png" alt="Lead Central" width="1430" height="380"><p style="margin:0">Permit leads for contractors across the U.S. Public permit records, tagged by trade and territory, delivered every morning.</p></div>
-<div class="fl"><a href="https://leadcentralaz.com/">Home</a><a href="../demo/">Sample leads</a><a href="../crm/">Client workspace</a><a href="../dashboard/dashboard.html">Markets dashboard</a><a href="../case/">How it works</a><a href="https://leadcentralaz.com/coverage-map/">Coverage map</a><a href="https://leadcentralaz.com/permit-central.html#order">Order</a></div>
-<div class="fine">Every lead is a public permit record with its city, permit number and issue date, so you can verify it on the city's own portal. Lead Central is not affiliated with any government agency. Payment is by official invoice, payable by ACH or wire.</div>
-</div></footer>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <img src="../crm/assets/lead-central-logo-v2-transparent-white.png" alt="Lead Central" width="1430" height="380">
+        <p style="margin:0;max-width:44ch">Permit leads for contractors across the U.S. Public permit records, tagged by trade and territory, delivered every morning.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../demo/">Sample leads</a></li>
+          <li><a href="../crm/">Client workspace</a></li>
+          <li><a href="../dashboard/dashboard.html">Markets dashboard</a></li>
+          <li><a href="../case/">How it works</a></li>
+          <li><a href="../coverage-map/">Coverage map</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Feeds &amp; Plans</h4>
+        <ul>
+          <li><a href="../permit-central.html">Permit Central</a></li>
+          <li><a href="../authority-leads.html">Authority Leads</a></li>
+          <li><a href="../code-enforcement.html">Code Enforcement</a></li>
+          <li><a href="../licensee-directory.html">Licensee Directory</a></li>
+          <li><a href="../index.html#pricing">Pricing</a></li>
+          <li><a href="../permit-central.html#order">Order</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">Every lead is a public record with its city or agency, permit or case number, and issue date, so you can verify it on the official portal. Lead Central is not affiliated with any government agency. Payment is by official Lead Central invoice, payable by ACH bank transfer or domestic wire.</p>
+  </div>
+</footer>
 <script>
 (function(){var b=document.getElementById('menuBtn'),n=document.getElementById('siteNav');if(!b)return;b.addEventListener('click',function(){var o=!n.classList.contains('open');n.classList.toggle('open',o);b.setAttribute('aria-expanded',o);});n.addEventListener('click',function(e){if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();
 </script>

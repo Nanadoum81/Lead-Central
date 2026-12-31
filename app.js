@@ -1,11 +1,9 @@
-// Lead Central forms — one delivery endpoint for hub interest/sample
-// requests and every order form.
-// Endpoint: Web3Forms API for nanadoum81@gmail.com (switched 2026-11-05
-// after FormSubmit suffered a full outage — both its form and AJAX
-// endpoints returned 522). The public forms also carry the matching
-// non-AJAX action as a no-JavaScript fallback.
+// Lead Central forms — Web3Forms inbox delivery + Supabase Edge Function storage/CRM sync.
 (function () {
-  var ENDPOINT = 'https://api.web3forms.com/submit';
+  var WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+  var WEB3FORMS_KEY = 'b9f27151-7eb3-4f7d-8809-85e49c76f481';
+  var SUPABASE_EDGE_ENDPOINT = 'https://evrzrolchmycmkrwjcjk.supabase.co/functions/v1/submit-lead';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2cnpyb2xjaG15Y21rcndqY2prIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NDM1MTMsImV4cCI6MjExNDMxOTUxM30.BrXEqwcxSAEJL_feS0SwY8WAA-1PNkXHbBTXcH8oZr8';
 
   function field(form, name) {
     return form.querySelector('[name="' + name + '"]');
@@ -20,17 +18,15 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
-  var PAY_NOTE = 'After you order, we email you an official Lead Central invoice, payable by ACH bank transfer or domestic wire.';
-
   function planTag(shortPlan) {
     return 'plan-' + String(shortPlan || 'inquiry').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
-  function send(form, payload) {
+  function sendWeb3Forms(payload) {
     var body = {};
     Object.keys(payload).forEach(function (key) { body[key] = payload[key]; });
-    body.access_key = 'b9f27151-7eb3-4f7d-8809-85e49c76f481';
-    return fetch(ENDPOINT, {
+    body.access_key = WEB3FORMS_KEY;
+    return fetch(WEB3FORMS_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(body)
@@ -43,16 +39,51 @@
     });
   }
 
+  function sendSupabase(record) {
+    return fetch(SUPABASE_EDGE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'apikey': SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify(record)
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; });
+    }).then(function (data) {
+      return data && data.ok === true;
+    }).catch(function () {
+      return false;
+    });
+  }
+
+  function deliver(web3Payload, dbRecord) {
+    return Promise.all([sendWeb3Forms(web3Payload), sendSupabase(dbRecord)]).then(function (results) {
+      return results[0] || results[1];
+    });
+  }
+
+  // Mobile nav toggle on all public pages.
+  var menuBtn = document.getElementById('menuBtn');
+  var siteNav = document.getElementById('siteNav');
+  if (menuBtn && siteNav) {
+    menuBtn.addEventListener('click', function () {
+      var open = siteNav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
   // Plan buttons preselect the matching option in this page's order form.
   document.querySelectorAll('[data-plan]').forEach(function (button) {
     button.addEventListener('click', function () {
-      var form = document.querySelector('.zelle-order-form');
+      var form = document.querySelector('.order-form');
       if (!form) return;
       var plan = field(form, 'plan');
       if (plan) plan.value = button.getAttribute('data-plan');
     });
   });
 
+  // Hub interest / sample request form.
   var interestForm = document.getElementById('interest-form');
   if (interestForm) {
     var interestStatus = document.getElementById('form-status');
@@ -68,33 +99,47 @@
         return;
       }
       if (!validEmail(email)) {
-        interestStatus.textContent = 'That email doesn\'t look complete — check it and send again.';
+        interestStatus.textContent = 'That email does not look complete — check it and send again.';
         return;
       }
 
       var button = interestForm.querySelector('button[type="submit"]');
       button.disabled = true;
       interestStatus.textContent = 'Sending your request…';
-      send(interestForm, {
-        subject: 'Lead Central interest / sample request',
-        name: name,
-        email: email,
-        feed: vertical,
-        note: note,
-        source: 'leadcentralaz.com',
-        tags: 'leadcentralaz.com, inquiry, ' + planTag(vertical.split(' — ')[0])
-      }).then(function (ok) {
+
+      var shortPlan = vertical.split(' — ')[0];
+      deliver(
+        {
+          subject: 'Lead Central interest / sample request',
+          name: name,
+          email: email,
+          feed: vertical,
+          note: note,
+          source: 'leadcentralaz.com',
+          tags: 'leadcentralaz.com, inquiry, ' + planTag(shortPlan)
+        },
+        {
+          request_type: 'sample',
+          source: 'leadcentralaz.com',
+          feed: vertical,
+          short_plan: shortPlan,
+          name: name,
+          email: email,
+          note: note
+        }
+      ).then(function (ok) {
         button.disabled = false;
         interestStatus.textContent = ok
-          ? 'Thanks, ' + name.split(' ')[0] + ' — your request is in. We\'ll come back with the right sample, pricing, or launch notice for that feed.'
-          : 'We couldn\'t confirm delivery just now. Please try once more in a moment — your details are still in the form.';
+          ? 'Thanks, ' + name.split(' ')[0] + ' — your request is in. We will reply with the right sample, pricing, or launch notice for that feed.'
+          : 'We could not confirm delivery just now. Please try once more in a moment — your details are still in the form.';
       });
     });
   }
 
-  document.querySelectorAll('.zelle-order-form').forEach(function (form) {
+  // Feed order forms (official invoice via ACH or domestic wire).
+  document.querySelectorAll('.order-form').forEach(function (form) {
     var status = form.querySelector('.form-status');
-    var panel = form.querySelector('.zelle-instructions');
+    var panel = form.querySelector('.invoice-panel');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = value(form, 'name');
@@ -103,6 +148,8 @@
       var phone = value(form, 'phone');
       var tradeField = field(form, 'trade');
       var trade = tradeField ? tradeField.value : '';
+      var territoryField = field(form, 'territory');
+      var territory = territoryField ? territoryField.value.trim() : '';
       var planSelect = field(form, 'plan');
       var plan = planSelect ? planSelect.value : '';
       var option = planSelect ? planSelect.options[planSelect.selectedIndex] : null;
@@ -115,111 +162,88 @@
         status.textContent = 'Please choose your trade — then submit again.';
         return;
       }
-      if (!validEmail(email)) {
-        status.textContent = 'That email doesn\'t look complete — check it and submit again.';
-        return;
-      }
-      if (phone.replace(/\D/g, '').length < 7) {
-        status.textContent = 'That phone number doesn\'t look complete — check it and submit again.';
-        return;
-      }
-
-      var territoryField = field(form, 'territory');
-      var territory = territoryField ? territoryField.value.trim() : '';
       if (territoryField && !territory) {
         status.textContent = 'Please enter your territory or metro.';
         return;
       }
-      var amount = option.getAttribute('data-amount');
-      var shortPlan = option.getAttribute('data-short-plan');
-      var cycle = option.getAttribute('data-cycle');
-      panel.querySelector('.zelle-amount').textContent = amount;
-      var planOut = panel.querySelector('.order-plan');
-      if (planOut) planOut.textContent = plan;
-      panel.querySelector('.zelle-cycle').textContent = cycle === 'monthly'
-        ? 'This monthly plan is invoiced each month. No card is kept on file, and you can cancel anytime by simply not renewing.'
-        : (cycle === 'annual'
-          ? 'This annual plan is one invoice for the year — no monthly renewal and no card on file.'
-          : (cycle === 'system'
-            ? 'Lead System is invoiced as the setup fee, then monthly. No card is kept on file.'
-            : (cycle === 'quote'
-              ? 'We will follow up with a custom quote for your company.'
-              : 'This is a one-time invoice — no subscription, no renewal, and no card on file.')));
+      if (!validEmail(email)) {
+        status.textContent = 'That email does not look complete — check it and submit again.';
+        return;
+      }
+      if (phone.replace(/\D/g, '').length < 7) {
+        status.textContent = 'That phone number does not look complete — check it and submit again.';
+        return;
+      }
+
+      var amount = option ? option.getAttribute('data-amount') : '';
+      var shortPlan = option ? option.getAttribute('data-short-plan') : plan;
+      var cycle = option ? option.getAttribute('data-cycle') : 'monthly';
+
+      if (panel) {
+        var amtEl = panel.querySelector('.invoice-amount');
+        if (amtEl) amtEl.textContent = amount || plan;
+        var planEl = panel.querySelector('.invoice-plan');
+        if (planEl) planEl.textContent = plan;
+        var cycEl = panel.querySelector('.invoice-cycle');
+        if (cycEl) {
+          cycEl.textContent = cycle === 'monthly'
+            ? 'This monthly plan is invoiced each month. No card is kept on file, and you can cancel anytime by simply not renewing.'
+            : (cycle === 'annual'
+              ? 'This annual plan is one invoice for the year — no monthly renewal and no card on file.'
+              : (cycle === 'custom'
+                ? 'We will review your scope and follow up with a tailored proposal and invoice.'
+                : 'One-time invoice. No subscription, no card on file, and no renewal.'));
+        }
+      }
 
       var button = form.querySelector('button[type="submit"]');
       button.disabled = true;
-      status.textContent = 'Sending your order details…';
-      var payload = {
-        subject: 'Lead Central order — ' + form.getAttribute('data-feed') + ' — ' + shortPlan,
-        feed: form.getAttribute('data-feed'),
+      status.textContent = 'Submitting your order…';
+
+      var feedName = form.getAttribute('data-feed') || 'Lead Central';
+      var web3Payload = {
+        subject: 'Lead Central order — ' + feedName + ' — ' + shortPlan,
+        feed: feedName,
+        plan: plan,
+        amount: amount || 'Custom quote',
         name: name,
         business: business,
         email: email,
         phone: phone,
-        plan: plan,
-        amount: amount,
-        billing_cycle: cycle,
-        payment: 'Official Lead Central invoice (ACH or domestic wire)',
+        payment: 'Official Lead Central invoice (ACH bank transfer or domestic wire)',
         source: 'leadcentralaz.com',
         tags: 'leadcentralaz.com, order, ' + planTag(shortPlan)
       };
-      if (tradeField) payload.trade = trade;
-      if (territoryField) payload.territory = territory;
-      send(form, payload).then(function (ok) {
+      if (trade) web3Payload.trade = trade;
+      if (territory) web3Payload.territory = territory;
+
+      var dbRecord = {
+        request_type: 'order',
+        source: 'leadcentralaz.com',
+        feed: feedName,
+        plan: plan,
+        short_plan: shortPlan,
+        amount: amount || 'Custom quote',
+        name: name,
+        business: business,
+        email: email,
+        phone: phone,
+        trade: trade || null,
+        territory: territory || null
+      };
+
+      deliver(web3Payload, dbRecord).then(function (ok) {
         button.disabled = false;
         if (ok) {
-          panel.classList.add('visible');
-          panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          status.textContent = 'Order received. We will email your official Lead Central invoice to ' + email + '.';
+          if (panel) {
+            panel.hidden = false;
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else {
+          status.textContent = 'We could not confirm delivery just now. Please try once more in a moment — your details are still in the form.';
         }
-        status.textContent = ok
-          ? 'Order received. ' + PAY_NOTE + ' Activation happens the same day payment confirms.'
-          : 'We couldn\'t confirm your order went through just now. Please try once more in a moment — your details are still in the form.';
       });
     });
   });
 })();
-
-  // Code Enforcement filter chips: toggle, summarize, and carry picks into this page's forms
-  var chipToggles = document.querySelectorAll('.chip-toggle');
-  if (chipToggles.length) {
-    var setHidden = function (form, name, value) {
-      var input = form.querySelector('input[name="' + name + '"]');
-      if (!input) {
-        input = document.createElement('input');
-        input.type = 'hidden'; input.name = name;
-        form.appendChild(input);
-      }
-      input.value = value;
-    };
-    var updateFilters = function () {
-      var picked = { city: [], type: [], date: [] };
-      chipToggles.forEach(function (chip) {
-        if (chip.getAttribute('aria-pressed') === 'true') picked[chip.dataset.filterGroup].push(chip.dataset.filterValue);
-      });
-      var cities = picked.city.length ? picked.city.join(', ') : 'All 5 live cities';
-      var types = picked.type.length ? picked.type.join(', ') : 'All violation types';
-      var date = picked.date.length ? picked.date[0].replace('Opened ', 'Opened ') : 'Opened last 30 days';
-      document.querySelectorAll('[data-filter-summary]').forEach(function (el) {
-        el.textContent = 'Your filter: ' + cities + ' \u00B7 ' + types + ' \u00B7 ' + date.charAt(0).toLowerCase() + date.slice(1) + '. Tap the chips to narrow it — your picks ride along with the sample and order forms on this page.';
-      });
-      document.querySelectorAll('form').forEach(function (form) {
-        setHidden(form, 'filter_cities', cities);
-        setHidden(form, 'filter_violation_types', types);
-        setHidden(form, 'filter_case_date', date);
-      });
-    };
-    chipToggles.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        var group = chip.dataset.filterGroup;
-        var on = chip.getAttribute('aria-pressed') === 'true';
-        if (group === 'date') {
-          chipToggles.forEach(function (c) { if (c.dataset.filterGroup === 'date') c.setAttribute('aria-pressed', 'false'); });
-          chip.setAttribute('aria-pressed', 'true');
-        } else {
-          chip.setAttribute('aria-pressed', on ? 'false' : 'true');
-        }
-        updateFilters();
-      });
-    });
-    updateFilters();
-  }
