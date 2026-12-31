@@ -342,7 +342,7 @@
       '<div class="field"><label for="pTrade">Primary trade</label><select id="pTrade">' + options(TRADES, p.trade || '', 'Choose a trade') + '</select></div>' +
       '<div class="field full"><label for="pArea">Territory</label><input id="pArea" value="' + esc(p.area || '') + '" placeholder="City, county or metro"></div>' +
       '<div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">Save details</button><span class="saved-note" id="profSaved"></span></div>' +
-      '</form><p class="note" style="margin:12px 0 0">Saved in this browser only. This sample workspace does not send changes to Lead Central.</p></section>' +
+      '</form><p class="note" style="margin:12px 0 0">Saving sends your company details and lead preferences to Lead Central and keeps a copy in this browser.</p></section>' +
       '<section class="box"><h2>Workspace summary</h2><div class="kv" style="margin-top:0">' +
       '<div class="k">Plan</div><div>Lead Feed · sample workspace</div>' +
       '<div class="k">Leads in file</div><div>' + LEADS.length + ' public permit records</div>' +
@@ -352,23 +352,38 @@
       '</div><a class="btn" href="#saved">Open saved leads</a></section>' +
       '</div>' +
       '<section class="box"><h2>Plans</h2><div class="plans">' +
-      '<div class="plan current"><span class="tag">Shown in this sample</span><h3>Lead Feed</h3><div class="price">$149<small>/mo</small></div><div class="note">or $1,490/yr</div><ul><li>One trade, one exclusive territory</li><li>Morning permit digest</li><li>Lead workspace and CSV export</li></ul><a class="btn primary" href="https://leadcentralaz.com/permit-central.html#order">Order Lead Feed</a></div>' +
-      '<div class="plan"><h3>Lead Feed Metro</h3><div class="price">$299<small>/mo</small></div><div class="note">or $2,990/yr</div><ul><li>One trade across a full metro</li><li>Morning permit digest</li><li>Lead workspace and CSV export</li></ul><a class="btn" href="https://leadcentralaz.com/permit-central.html#order">Order Metro</a></div>' +
-      '<div class="plan"><h3>Lead System</h3><div class="price">$2,500<small> setup</small></div><div class="note">+ $497/mo</div><ul><li>Lead feed plus follow-up system</li><li>Built and run for your company</li></ul><a class="btn" href="https://leadcentralaz.com/permit-central.html#order">Order Lead System</a></div>' +
-      '<div class="plan"><h3>Revenue System</h3><div class="price">Custom<small> quote</small></div><div class="note">Scoped to your company</div><ul><li>Full lead-to-revenue setup</li><li>Quoted after a short call</li></ul><a class="btn" href="https://leadcentralaz.com/index.html#interest">Request a quote</a></div>' +
+      '<div class="plan current"><span class="tag">Shown in this sample</span><h3>Lead Feed</h3><div class="price">$149<small>/mo</small></div><div class="note">or $1,490/yr</div><ul><li>One trade, one exclusive territory</li><li>Morning permit digest</li><li>Lead workspace and CSV export</li></ul><a class="btn primary" href="https://leadcentralaz.com/subscribe.html?plan=lead-feed">Order Lead Feed</a></div>' +
+      '<div class="plan"><h3>Lead Feed Metro</h3><div class="price">$299<small>/mo</small></div><div class="note">or $2,990/yr</div><ul><li>One trade across a full metro</li><li>Morning permit digest</li><li>Lead workspace and CSV export</li></ul><a class="btn" href="https://leadcentralaz.com/subscribe.html?plan=metro">Order Metro</a></div>' +
+      '<div class="plan"><h3>Lead System</h3><div class="price">$2,500<small> setup</small></div><div class="note">+ $497/mo</div><ul><li>Lead feed plus follow-up system</li><li>Built and run for your company</li></ul><a class="btn" href="https://leadcentralaz.com/subscribe.html?plan=lead-system">Order Lead System</a></div>' +
+      '<div class="plan"><h3>Revenue System</h3><div class="price">Custom<small> quote</small></div><div class="note">Scoped to your company</div><ul><li>Full lead-to-revenue setup</li><li>Quoted after a short call</li></ul><a class="btn" href="https://leadcentralaz.com/subscribe.html?plan=revenue">Request a quote</a></div>' +
       '</div>' +
       '<div class="invoice-note"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><div><b>Payment by official invoice.</b> After you order, Lead Central emails you an official invoice, payable by ACH or wire. Nothing is charged on this page.</div></div>' +
       '</section>';
     $('#profForm').onsubmit = function (e) {
       e.preventDefault();
-      state.profile = { company: $('#pCompany').value.trim(), contact: $('#pContact').value.trim(), email: $('#pEmail').value.trim(), trade: $('#pTrade').value, area: $('#pArea').value.trim() };
-      save();
-      $('#profSaved').textContent = 'Details saved';
-      var c = state.profile.company;
-      $('#profName').textContent = c || 'Sample workspace';
-      $('#profSub').textContent = state.profile.trade || 'Lead Feed sample';
-      $('#profAvatar').textContent = initials(c || 'Sample workspace');
-      updateSideAcct();
+      var form = this;
+      var button = form.querySelector('button[type="submit"]');
+      var msg = $('#profSaved');
+      var profile = { company: $('#pCompany').value.trim(), contact: $('#pContact').value.trim(), email: $('#pEmail').value.trim(), trade: $('#pTrade').value, area: $('#pArea').value.trim() };
+      if (!profile.contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
+        msg.textContent = 'Please enter your contact name and a valid email.';
+        return;
+      }
+      if (button.disabled) return;
+      button.disabled = true;
+      msg.textContent = 'Sending your details…';
+      window.LC_FORMS.profile(form, profile).then(function (ok) {
+        button.disabled = false;
+        if (!ok) { msg.textContent = window.LC_FORMS.failureText(form); return; }
+        state.profile = profile;
+        save();
+        msg.textContent = 'Details saved and sent to Lead Central';
+        var c = profile.company;
+        $('#profName').textContent = c || 'Sample workspace';
+        $('#profSub').textContent = profile.trade || 'Lead Feed sample';
+        $('#profAvatar').textContent = initials(c || 'Sample workspace');
+        updateSideAcct();
+      });
     };
   }
   function initials(s) { return s.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); }

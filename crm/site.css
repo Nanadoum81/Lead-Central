@@ -423,3 +423,37 @@ table.data td.addr{min-width:150px}
  #pricing .pc-card .pc-price{font-size:30px}
  #pricing .pc-card h3{font-size:21px}
 }
+
+/* Subscription checkout */
+[hidden]{display:none!important}
+.checkout-hero{padding:42px 0}
+.checkout-hero h1{color:#fff;margin:12px 0 14px}
+.checkout-hero .lead{margin:0}
+.checkout-section{padding:36px 0 64px}
+.checkout-layout{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:24px;align-items:start}
+.checkout-summary{background:var(--navy);color:#fff;border-radius:18px;padding:28px;box-shadow:var(--shadow);min-width:0}
+.checkout-summary .eyebrow{color:var(--gold-light)}
+.checkout-summary h2{color:#fff;font-size:28px;margin:12px 0 18px}
+.checkout-price{font-family:var(--serif);font-size:36px;line-height:1.15;color:var(--gold-light);overflow-wrap:anywhere}
+.checkout-summary>p{color:#D5DEE8;margin:8px 0 0;font-size:14px}
+.checkout-summary ol{list-style:none;counter-reset:step;padding:0;margin:28px 0;display:grid;gap:20px}
+.checkout-summary li{counter-increment:step;position:relative;padding-left:40px}
+.checkout-summary li:before{content:counter(step);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--navy-deep);font-weight:700;font-size:13px}
+.checkout-summary li b{display:block;color:#fff;font-size:15px}
+.checkout-summary li span{display:block;color:#D5DEE8;font-size:14px;line-height:1.5;margin-top:2px}
+.checkout-summary .checkout-safe{border-top:1px solid rgba(255,255,255,.18);padding-top:18px}
+.checkout-card{max-width:none;min-width:0}
+.checkout-fields{display:grid;gap:16px}
+.checkout-fields h2{font-size:23px;margin:4px 0 0}
+.checkout-submit{width:100%;margin-top:4px}
+.lc-form button:disabled{opacity:.65;cursor:wait}
+#checkout-confirmation{width:100%;margin:0 auto}
+@media(max-width:860px){
+.checkout-layout{grid-template-columns:1fr}
+.checkout-summary{padding:20px}
+.checkout-summary h2{margin:8px 0}
+.checkout-summary ol{display:none}
+.checkout-summary .checkout-safe{margin-top:12px;padding-top:12px}
+.checkout-section{padding-top:22px}
+}
+@media(max-width:480px){.invoice-summary{grid-template-columns:1fr}}

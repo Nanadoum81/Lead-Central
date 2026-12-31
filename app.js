@@ -31,9 +31,9 @@
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(body)
     }).then(function (response) {
-      return response.json().catch(function () { return {}; });
-    }).then(function (data) {
-      return String(data.success) === 'true';
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        return response.ok && !!data && String(data.success) === 'true';
+      });
     }).catch(function () {
       return false;
     });
@@ -49,19 +49,46 @@
       },
       body: JSON.stringify(record)
     }).then(function (response) {
-      return response.json().catch(function () { return {}; });
-    }).then(function (data) {
-      return data && data.ok === true;
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        return response.ok && !!data && data.ok === true;
+      });
     }).catch(function () {
       return false;
     });
   }
 
-  function deliver(web3Payload, dbRecord) {
-    return Promise.all([sendWeb3Forms(web3Payload), sendSupabase(dbRecord)]).then(function (results) {
-      return results[0] || results[1];
+  // Both destinations must succeed. Retry only the destination that failed.
+  var deliveries = new Map();
+  function deliver(web3Payload, dbRecord, form) {
+    var owner = form || 'shared';
+    var signature = JSON.stringify([web3Payload, dbRecord]);
+    var state = deliveries.get(owner);
+    if (!state || state.signature !== signature) {
+      state = { signature: signature, email: false, stored: false };
+      deliveries.set(owner, state);
+    }
+    function attempt(done, send) {
+      if (done) return Promise.resolve(true);
+      return send().then(function (ok) { return ok ? true : send(); });
+    }
+    return Promise.all([
+      attempt(state.email, function () { return sendWeb3Forms(web3Payload); }),
+      attempt(state.stored, function () { return sendSupabase(dbRecord); })
+    ]).then(function (results) {
+      state.email = results[0];
+      state.stored = results[1];
+      var ok = state.email && state.stored;
+      if (ok) deliveries.delete(owner);
+      return ok;
     });
   }
+  function failureText(form) {
+    var state = deliveries.get(form);
+    if (state && state.stored) return 'Your request is saved, but the email notification could not be confirmed. Please submit again to retry the notification. Your request will not be saved twice.';
+    if (state && state.email) return 'The email notification was sent, but we could not confirm that your request was saved. Please submit again to retry saving it.';
+    return 'We could not confirm delivery just now. Please try again shortly. Your details are still in the form.';
+  }
+  window.LC_FORMS = { deliver: deliver, failureText: failureText };
 
   // Mobile nav toggle on all public pages.
   var menuBtn = document.getElementById('menuBtn');
@@ -127,11 +154,11 @@
           email: email,
           note: note
         }
-      ).then(function (ok) {
+      , interestForm).then(function (ok) {
         button.disabled = false;
         interestStatus.textContent = ok
           ? 'Thanks, ' + name.split(' ')[0] + ' — your request is in. We will reply with the right sample, pricing, or launch notice for that feed.'
-          : 'We could not confirm delivery just now. Please try once more in a moment — your details are still in the form.';
+          : failureText(interestForm);
       });
     });
   }
@@ -232,18 +259,109 @@
         territory: territory || null
       };
 
-      deliver(web3Payload, dbRecord).then(function (ok) {
+      deliver(web3Payload, dbRecord, form).then(function (ok) {
         button.disabled = false;
         if (ok) {
-          status.textContent = 'Order received. We will email your official Lead Central invoice to ' + email + '.';
+          status.textContent = 'Your official Lead Central invoice will arrive by email within 1 business day.';
           if (panel) {
             panel.hidden = false;
             panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         } else {
-          status.textContent = 'We could not confirm delivery just now. Please try once more in a moment — your details are still in the form.';
+          status.textContent = failureText(form);
         }
       });
     });
   });
+
+  var checkout = document.getElementById('checkout-form');
+  if (checkout) {
+    var PLANS = {
+      'lead-feed': {name:'Lead Feed', cycles:{
+        monthly:{amount:'$149/mo', label:'Monthly — $149/mo', short:'Lead Feed monthly', ids:['6b36a79d492b77d0fd911637']},
+        annual:{amount:'$1,490/yr', label:'Annual — $1,490/yr (2 months free)', short:'Lead Feed annual', ids:['6b36a79fe73cc5ac45c94541']}
+      }},
+      'metro': {name:'Lead Feed Metro', cycles:{
+        monthly:{amount:'$299/mo', label:'Monthly — $299/mo', short:'Lead Feed Metro monthly', ids:['6b36a79e9f0627936fcddf53']},
+        annual:{amount:'$2,990/yr', label:'Annual — $2,990/yr (2 months free)', short:'Lead Feed Metro annual', ids:['6b36a7a1abe86aaebf6cceb0']}
+      }},
+      'lead-system': {name:'Lead System', cycles:{
+        monthly:{amount:'$2,500 setup + $497/mo', label:'Monthly — $2,500 setup + $497/mo', short:'Lead System', ids:['6b36a7a2dff99006835c5570','6b36a7a43f299f315b9602a0']}
+      }},
+      'revenue': {name:'Revenue System', cycles:{
+        custom:{amount:'Custom quote', label:'Custom quote', short:'Revenue System', ids:[]}
+      }}
+    };
+    var planEl=field(checkout,'checkout_plan'), cycleEl=field(checkout,'billing_cycle');
+    var coStatus=checkout.querySelector('.form-status');
+    var coButton=checkout.querySelector('button[type="submit"]');
+    var params=new URLSearchParams(location.search);
+    var source=params.get('from')==='permitcentralaz.com'?'permitcentralaz.com':'leadcentralaz.com';
+    var busy=false;
+    function setCycles(preferred) {
+      var p=PLANS[planEl.value];
+      cycleEl.innerHTML='';
+      cycleEl.disabled=!p;
+      if(!p) cycleEl.add(new Option('Choose a plan first',''));
+      else {
+        Object.keys(p.cycles).forEach(function(c){cycleEl.add(new Option(p.cycles[c].label,c));});
+        if(preferred && Object.prototype.hasOwnProperty.call(p.cycles,preferred)) cycleEl.value=preferred;
+      }
+      updateSummary();
+    }
+    function updateSummary() {
+      var p=PLANS[planEl.value], c=p && p.cycles[cycleEl.value];
+      document.getElementById('summary-plan').textContent=p?p.name:'Choose a plan';
+      document.getElementById('summary-price').textContent=c?c.amount:'—';
+      document.getElementById('summary-cycle').textContent=c?(cycleEl.value==='custom'?'Custom scope':cycleEl.value==='annual'?'Billed annually':'Billed monthly'):'';
+      coButton.textContent=planEl.value==='revenue'?'Request a custom quote':'Start your subscription';
+    }
+    var initial=params.get('plan')||'';
+    planEl.value=Object.prototype.hasOwnProperty.call(PLANS,initial)?initial:'';
+    setCycles(params.get('cycle'));
+    planEl.addEventListener('change',function(){setCycles(cycleEl.value);});
+    cycleEl.addEventListener('change',updateSummary);
+    checkout.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(busy)return;
+      var p=Object.prototype.hasOwnProperty.call(PLANS,planEl.value)?PLANS[planEl.value]:null;
+      var c=p&&p.cycles[cycleEl.value];
+      var name=value(checkout,'name'),business=value(checkout,'business');
+      var email=value(checkout,'email'),phone=value(checkout,'phone');
+      if(!p||!c){coStatus.textContent='Please choose your plan and billing cycle.';return;}
+      if(!name||!business||!validEmail(email)||phone.replace(/\D/g,'').length<7){
+        coStatus.textContent='Please enter your business name, your name, a valid email and a phone number.';return;
+      }
+      busy=true;coButton.disabled=true;coStatus.textContent='Submitting your order…';
+      var plan=p.name+' — '+c.amount;
+      var payment='Official Lead Central invoice (ACH bank transfer or domestic wire)';
+      var record={request_type:'order',source:source,feed:'Lead Central',plan:plan,short_plan:c.short,
+        amount:c.amount,billing_cycle:cycleEl.value,name:name,business:business,email:email,phone:phone,
+        trade:value(checkout,'trade')||null,territory:value(checkout,'territory')||null,
+        ghl_product_ids:c.ids,ghl_invoice_template_id:'6b33f7835f97b83c003886f2',payment:payment};
+      var mail=Object.assign({},record,{subject:'Lead Central order — '+plan,from_name:'Lead Central',
+        tags:source+', order, '+planTag(c.short)});
+      deliver(mail,record,checkout).then(function(ok){
+        busy=false;coButton.disabled=false;
+        if(ok){
+          document.getElementById('checkout-fields').hidden=true;
+          document.getElementById('confirmed-plan').textContent=p.name;
+          document.getElementById('confirmed-price').textContent=c.amount;
+          document.getElementById('confirmed-email').textContent=email;
+          var confirmation=document.getElementById('checkout-confirmation');
+          confirmation.hidden=false;confirmation.focus();
+        }else coStatus.textContent=failureText(checkout);
+      });
+    });
+  }
+
+  window.LC_FORMS.profile=function(form,p){
+    var record={request_type:'inquiry',source:'leadcentralaz.com',feed:'Lead Central client workspace',
+      name:p.contact,business:p.company||null,email:p.email,trade:p.trade||null,territory:p.area||null,
+      short_plan:'workspace profile',note:'Client workspace company details and lead preferences.'};
+    var mail=Object.assign({subject:'Lead Central — client workspace details',from_name:'Lead Central',
+      tags:'leadcentralaz.com, inquiry, '+planTag('workspace profile')},record);
+    return deliver(mail,record,form);
+  };
+
 })();
