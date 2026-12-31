@@ -263,3 +263,8 @@ table.leads tbody tr:last-child td{border-bottom:0}
   .bar{grid-template-columns:96px minmax(0,1fr) 44px}
 }
 @media (min-width:861px){ .m-search{display:none} .topbar .m-logo{display:none} }
+
+/* Masked public sample notices */
+.unlock-note{margin:12px 0 0;color:#5B6B7B;font-size:12.5px;line-height:1.45;text-align:left}
+.unlock-note-card{margin:0;padding:12px 18px;border-top:1px solid #EEE8DA;background:#FBFAF6}
+.unlock-note-crm{margin:0 0 10px}

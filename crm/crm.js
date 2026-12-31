@@ -6,12 +6,28 @@
   var PAGE = 15;
   var STORE_KEY = 'lc_workspace_v1';
 
+  function legacyHash(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  function legacyId(id) {
+    if (/^sample-/.test(id)) return id;
+    var i = LEGACY.indexOf(legacyHash(id));
+    return i < 0 ? null : 'sample-' + String(i + 1).padStart(3, '0');
+  }
+  var LEGACY = ["11l95kj", "2wa7v4", "1mw860n", "1du0muy", "140vn5f", "b1x3t2", "1pjjesa", "340r5p", "16t69ia", "43q96h", "1te5r7z", "1qrqkmg", "7qumg5", "1fku0xa", "vwzwi", "10h2kjg", "1lfdmuh", "jjcak0", "16vjm0l", "1jhy39h", "8jcxff", "3gnwej", "4iowu0", "1j6sl5n", "1sglrrw", "1ukjolc", "oaw4p7", "101wre5", "wg1xdi", "wq1j2h", "x014rg", "xa0qgf", "xk0c5e", "1nt8qvx", "14svw4k", "1j5jhzc", "j6bgxt", "1y8e1r7", "12q6ff8", "8gcg8", "4qqyse", "v6hi4b", "1rk9ftq", "1r0a8fs", "1qrwhme", "mkq4jc", "19f0p88", "7yc1l1", "w15obc", "2104fo", "1kphvcb", "1jlgb2g", "1g9erqu", "b13eid", "9vn2wa", "86j7j8", "36k21s", "1cw2qno", "1b2y3qs", "s2vhe1", "1jlth6z", "irm6bn", "hpuql", "10cw5pv", "xp3ah6", "19u740z", "prk7lp", "k4nyzv", "kenkou", "1agmo4w"];
   var state = load();
   var ui = { view: 'leads', q: '', trade: '', market: '', area: '', from: '', to: '', sort: 'issued', dir: 'desc', page: 1, layout: window.innerWidth <= 860 ? 'cards' : 'table', chip: '' };
   var openId = null;
 
+  function migrate(obj) {
+    var out = {};
+    Object.keys(obj || {}).forEach(function (k) { var id = legacyId(k); if (id) out[id] = obj[k]; });
+    return out;
+  }
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); return { status: s.status || {}, notes: s.notes || {}, profile: s.profile || {} }; }
+    try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); return { status: migrate(s.status), notes: migrate(s.notes), profile: s.profile || {} }; }
     catch (e) { return { status: {}, notes: {}, profile: {} }; }
   }
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -136,7 +152,7 @@
           '<td class="addr">' + esc(l.address) + '<small>' + esc(sub(l)) + '</small></td>' +
           '<td><span class="' + tradeClass(l.trade) + '">' + esc(l.trade) + '</span></td>' +
           '<td><div class="desc">' + esc(l.description) + '</div></td>' +
-          '<td style="white-space:nowrap">' + fmtDate(l.issued) + '<small class="muted" style="display:block">#' + esc(l.permit) + '</small></td>' +
+          '<td style="white-space:nowrap">' + fmtDate(l.issued) + '<small class="muted" style="display:block">#•••</small></td>' +
           '<td class="val" style="text-align:right">' + money(l.value) + '</td>' +
           '<td><span class="status ' + st + '">' + st + '</span></td>' +
           '</tr>';
@@ -176,6 +192,7 @@
       '<a class="btn primary" href="#markets">View markets</a>' +
       '</div></div>' +
       statsHtml(rows) + filtersHtml() +
+      '<p class="unlock-note unlock-note-crm">Full address, permit number and contact details unlock in your subscriber feed.</p>' +
       '<section class="panel" aria-label="Lead list">' +
       '<div class="list-head"><div class="res">' + rows.length + ' lead' + (rows.length === 1 ? '' : 's') + ' <span>· sorted by ' + ({ issued: 'issue date', value: 'job value', address: 'address', area: 'area', trade: 'trade' }[ui.sort]) + '</span></div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="muted" for="sortSel" style="font-size:13px">Sort</label><select id="sortSel" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff">' +
@@ -243,7 +260,7 @@
     var idx = rows.map(function (r) { return r.id; }).indexOf(id);
     var st = statusOf(l);
     var d = $('#drawer');
-    d.innerHTML = '<header><div><p class="eyebrow">Lead detail</p><div class="muted" style="font-size:13px">Permit #' + esc(l.permit) + '</div></div><button class="icon-btn" type="button" id="drawerClose" aria-label="Close lead detail">' + ICON.close + '</button></header>' +
+    d.innerHTML = '<header><div><p class="eyebrow">Lead detail</p><div class="muted" style="font-size:13px">Permit #' + '•••' + '</div></div><button class="icon-btn" type="button" id="drawerClose" aria-label="Close lead detail">' + ICON.close + '</button></header>' +
       '<div class="body">' +
       '<h2 id="drawerTitle">' + esc(l.address) + '</h2><p class="loc">' + esc(sub(l)) + '</p>' +
       '<div class="tags"><span class="' + tradeClass(l.trade) + '">' + esc(l.trade) + '</span><span class="status ' + st + '">' + st + '</span></div>' +
@@ -253,10 +270,10 @@
       '<div class="k">Permit type</div><div>' + esc(l.permitType || '—') + '</div>' +
       '<div class="k">Issued</div><div>' + fmtDate(l.issued) + '</div>' +
       '<div class="k">Job value</div><div>' + money(l.value) + '</div>' +
-      '<div class="k">Contractor on permit</div><div>' + (l.contractor ? esc(l.contractor) : '<span class="muted">Not listed on this record</span>') + '</div>' +
+      '<div class="k">Contractor on permit</div><div>•••</div>' +
       '<div class="k">Source</div><div>' + esc(l.source) + '</div>' +
       '</div>' +
-      '<h3>Status</h3><div class="status-row">' + STATUSES.map(function (s) { return '<button type="button" data-status="' + s + '" class="' + (s === st ? 'on' : '') + '">' + s + '</button>'; }).join('') + '</div>' +
+      '<p class="unlock-note">Full address, permit number and contact details unlock in your subscriber feed.</p><h3>Status</h3><div class="status-row">' + STATUSES.map(function (s) { return '<button type="button" data-status="' + s + '" class="' + (s === st ? 'on' : '') + '">' + s + '</button>'; }).join('') + '</div>' +
       '<h3>Notes</h3><textarea id="noteBox" placeholder="Add a note for your team, e.g. called owner, site visit Tuesday">' + esc(state.notes[id] || '') + '</textarea><div class="saved-note" id="noteSaved"></div>' +
       '<div class="actions"><a class="btn" target="_blank" rel="noopener" href="' + mapsUrl(l) + '">' + ICON.pin + 'Open in Maps</a><button class="btn" type="button" id="copyBtn">Copy lead</button></div>' +
       '</div>' +
