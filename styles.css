@@ -316,3 +316,24 @@ button.chip{font:inherit;cursor:pointer}
 .sale-band-cta{justify-content:center}
 .sale-band-fine{font-size:13.5px;color:var(--muted)}
 @media (max-width:900px){.sale-cards{grid-template-columns:1fr}.sale-h2{font-size:30px}.sale-free{justify-content:center;text-align:center}}
+
+/* Approved Lead Central brand and pricing — December 31, 2026 */
+.site-header .brand-logo-v2{display:block;width:250px;max-width:100%;height:auto}
+.wordmark-footer .brand-logo-footer{display:block;width:220px;max-width:100%;height:auto}
+.plans-group-title{color:#fff;font-family:var(--serif);font-size:25px;margin:42px 0 0}
+.sale-cards.plans-pair{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px;max-width:860px}
+.sale-card .plan-annual{color:#fff}
+.plan-annual strong{color:var(--amber)}
+.sale-fine a{color:var(--amber);text-decoration:underline}
+.annual-note{width:100%;margin:0;font-size:13px;color:var(--muted)}
+.zelle-order-form select{max-width:100%;width:100%}
+@media(max-width:640px){
+ .site-header .brand-logo-v2{width:205px}
+ .sale-cards.plans-pair{grid-template-columns:1fr}
+ .sale-stats{gap:20px}
+ .sale-price{overflow-wrap:anywhere}
+}
+.sale-card p.sale-price{font-family:var(--serif);font-size:40px;font-weight:700;color:#fff;line-height:1.2;margin:0 0 10px}
+.sale-card p.sale-price em{color:#C7D3E0}
+.site-header .brand-logo-v2{width:270px;margin-left:-12px}
+@media(max-width:640px){.site-header .brand-logo-v2{width:210px;margin-left:0}.site-header .wordmark{justify-content:center;width:100%}}

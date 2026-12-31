@@ -6,7 +6,7 @@
 <title>Authority Leads — New trucking carriers, Pending with no insurance on file | Lead Central</title>
 <meta name="description" content="Authority Leads finds brand-new trucking carriers whose FMCSA authority is still Pending because no BMC-91 insurance filing is on record. Each lead is sold to one agent only — $160, exclusive.">
 <link rel="canonical" href="https://leadcentralaz.com/authority-leads.html">
-<meta property="og:image" content="https://leadcentralaz.com/assets/lead-central-linkedin-banner.png">
+<meta property="og:image" content="https://leadcentralaz.com/assets/lead-central-og-v2.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Lead Central","url":"https://leadcentralaz.com/","description":"Hub for public-record lead businesses: Permit Central Arizona, Authority Leads, the Arizona Licensee Directory, and Code Enforcement Leads.","areaServed":"Arizona"}
 </script>
@@ -16,16 +16,15 @@
 <meta property="og:url" content="https://leadcentralaz.com/authority-leads.html">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="styles.css">
-<link rel="icon" type="image/png" href="assets/lead-central-favicon.png">
+<link rel="icon" type="image/png" href="assets/lead-central-favicon-v2.png">
+<link rel="icon" type="image/svg+xml" href="assets/lead-central-favicon-v2.svg">
 </head>
 <body>
 
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="wordmark" href="index.html" aria-label="Lead Central — home">
-      <span class="wordmark-text wordmark-lead">LEAD</span>
-      <img class="wordmark-logo" src="assets/lead-central-mark.png" alt="" aria-hidden="true">
-      <span class="wordmark-text wordmark-central">CENTRAL</span>
+      <img class="brand-logo-v2" src="assets/lead-central-logo-v2-transparent.png" alt="Lead Central" width="1600" height="460">
     </a>
     <nav class="header-nav" aria-label="Primary">
       <a href="permit-central.html">Permit Central</a>
@@ -62,18 +61,18 @@
         <p class="hero-note">Exclusive by design — one buyer per lead, tracked in a sold ledger. As-filed phone and email from the carrier&rsquo;s own federal filing.</p>
       </div>
 
-      <aside class="hero-card" aria-label="Authority Leads — the sample week, counted">
+      <aside class="hero-card" aria-label="Authority Leads — what each lead includes">
         <div class="hero-card-head">
-          <strong>The sample week, counted</strong>
+          <strong>What each lead includes</strong>
           <span class="stamp">FMCSA</span>
         </div>
         <div style="padding:12px 20px">
-          <div class="stat-row"><span>New authorities, nationwide</span><strong>1,808</strong></div>
-          <div class="stat-row"><span>Based in Arizona</span><strong>27</strong></div>
-          <div class="stat-row"><span>Verified leads — Pending, no insurance on file</span><strong>20</strong></div>
-          <div class="stat-row"><span>Phone and email on file in that sample</span><strong>20 / 20</strong></div>
+          <div class="stat-row"><span>Authority status</span><strong>Pending</strong></div>
+          <div class="stat-row"><span>Insurance filing on record</span><strong>None</strong></div>
+          <div class="stat-row"><span>Contact details</span><strong>As filed</strong></div>
+          <div class="stat-row"><span>Sold to</span><strong>One buyer</strong></div>
         </div>
-        <p class="hero-card-foot">Oct 27 – Nov 2, 2026 &middot; public FMCSA data. Counts are from that sample pull and vary week to week. Arizona is the launch state; the same public data covers all 50 states.</p>
+        <p class="hero-card-foot">Public FMCSA data. Arizona is the launch state; the same public data covers all 50 states.</p>
       </aside>
     </div>
   </section>
@@ -133,7 +132,7 @@
             <div><strong>Exclusive Authority Lead</strong><span>A verified new carrier — Pending, no insurance on file — with as-filed phone and email. Sold to you only.</span></div>
             <p class="price">$160<em> / lead</em></p>
           </div>
-          <p class="pricing-note">No subscription and no shared list. Payment is by Zelle: submit the order form, send $160, and lead delivery is activated the same day payment confirms. When a lead sells, it leaves the shelf — nobody else can buy the same carrier from us.</p>
+          <p class="pricing-note">No subscription and no shared list. After you order, we email you an official Lead Central invoice, payable by ACH bank transfer or domestic wire. Lead delivery is activated the same day payment confirms. When a lead sells, it leaves the shelf — nobody else can buy the same carrier from us.</p>
           <a class="btn btn-amber btn-block" href="#order">Get started — $160</a>
           <div style="height:12px"></div>
           <a class="btn btn-outline btn-block" href="index.html#interest">Ask about Authority Leads</a>
@@ -146,12 +145,13 @@
   <!-- ZELLE ORDER -->
   <section id="order" class="section section-navy">
     <div class="wrap narrow">
-      <p class="kicker">Order by Zelle</p>
+      <p class="kicker">Order</p>
       <h2>Get started</h2>
-      <p class="section-sub light">Send us your order details for one exclusive Authority Lead. We&rsquo;ll show the exact Zelle amount and memo line — lead delivery is activated the same day payment confirms.</p>
-      <form class="interest-form zelle-order-form" action="https://api.web3forms.com/submit" method="POST" data-feed="Authority Leads">
+      <p class="section-sub light">Send us your order details for one exclusive Authority Lead. After you order, we email you an official Lead Central invoice, payable by ACH bank transfer or domestic wire. Lead delivery is activated the same day payment confirms.</p>
+      <form class="interest-form zelle-order-form order-form" action="https://api.web3forms.com/submit" method="POST" data-feed="Authority Leads">
         <input type="hidden" name="subject" value="Lead Central order — Authority Leads">
         <input type="hidden" name="access_key" value="b9f27151-7eb3-4f7d-8809-85e49c76f481">
+        <input type="hidden" name="source" value="leadcentralaz.com">
         <div class="form-row">
           <label for="al-name">Your name
             <input id="al-name" name="name" type="text" autocomplete="name" required placeholder="Jordan Miller">
@@ -173,19 +173,19 @@
             <option value="Authority Leads — Exclusive Lead — $160" data-short-plan="Exclusive Authority Lead" data-amount="$160" data-cycle="one-time" selected>Exclusive Authority Lead — $160 per lead</option>
           </select>
         </label>
-        <button class="btn btn-amber btn-large" type="submit">Submit order &amp; show Zelle instructions</button>
+        <button class="btn btn-amber btn-large" type="submit">Submit order</button>
         <p class="form-status" role="status" aria-live="polite"></p>
-        <div class="zelle-instructions" aria-live="polite">
-          <h3>Send your Zelle payment</h3>
-          <p>Send exactly <strong class="zelle-amount"></strong> via Zelle to <strong>EMMANUEL</strong> (Navy Federal).</p>
+        <div class="zelle-instructions invoice-next" aria-live="polite">
+          <h3>Order received</h3>
+          <p>After you order, we email you an official Lead Central invoice, payable by ACH bank transfer or domestic wire.</p>
           <dl>
-            <div class="zelle-detail"><dt>Zelle tag</dt><dd>nanadoum81@gmail.com</dd></div>
-            <div class="zelle-detail"><dt>Memo line</dt><dd><code class="zelle-memo"></code></dd></div>
+            <div class="zelle-detail"><dt>Plan</dt><dd class="order-plan"></dd></div>
+            <div class="zelle-detail"><dt>Amount on your invoice</dt><dd><strong class="zelle-amount"></strong></dd></div>
           </dl>
           <p class="zelle-cycle"></p>
-          <p class="zelle-fine">Lead delivery is activated the same day payment confirms. Use the memo line exactly as shown so we can match the payment to this order.</p>
+          <p class="zelle-fine">Lead delivery is activated the same day your invoice payment confirms. One-time payment, no subscription.</p>
         </div>
-        <p class="form-note">One-time Zelle payment. No subscription, no card on file, and no renewal.</p>
+        <p class="form-note">One-time payment by invoice. No subscription, no card on file, and no renewal.</p>
       </form>
     </div>
   </section>
@@ -201,7 +201,7 @@
         </details>
         <details>
           <summary>What exactly do I get with a lead?</summary>
-          <p>The carrier&rsquo;s as-filed contact details — phone and email taken from their own federal filing — along with their Pending authority status and the fact that no insurance filing was on record when the lead was pulled. In our verified sample week, 20 of 20 leads carried both phone and email.</p>
+          <p>The carrier&rsquo;s as-filed contact details — phone and email taken from their own federal filing — along with their Pending authority status and the fact that no insurance filing was on record when the lead was pulled.</p>
         </details>
         <details>
           <summary>Is the lead really exclusive?</summary>
@@ -209,11 +209,11 @@
         </details>
         <details>
           <summary>Is this Arizona only?</summary>
-          <p>Arizona is the launch state, and our verified sample was pulled for Arizona: 1,808 new authorities nationwide narrowed to 27 Arizona-based carriers and 20 verified leads. The same public FMCSA data covers all 50 states — ask us about other states through the interest form.</p>
+          <p>Arizona is the launch state. The same public FMCSA data covers all 50 states — ask us about other states through the interest form.</p>
         </details>
         <details>
           <summary>How many leads are there each week?</summary>
-          <p>It varies with filing volume, and we won&rsquo;t invent a quota. The counted sample week (Oct 27 – Nov 2, 2026) produced 20 verified Arizona leads. When a week is thin, there is simply less to buy — we&rsquo;d rather sell out than pad the shelf.</p>
+          <p>It varies with filing volume, and we won&rsquo;t invent a quota. When a week is thin, there is simply less to buy — we&rsquo;d rather sell out than pad the shelf.</p>
         </details>
         <details>
           <summary>Is there a subscription or minimum?</summary>
@@ -240,7 +240,7 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div>
-      <p class="wordmark wordmark-footer"><span class="wordmark-text">LEAD <strong>CENTRAL</strong></span></p>
+      <p class="wordmark wordmark-footer"><img class="brand-logo-v2 brand-logo-footer" src="assets/lead-central-logo-v2-transparent-white.png" alt="Lead Central" width="1600" height="460"></p>
       <p class="footer-line">Lead Central &middot; Phoenix, Arizona</p>
       <p class="footer-line">Public-record lead feeds: permits, trucking authorities, professional licenses, and code-enforcement cases — pulled nightly, tagged, and delivered first.</p>
       <p class="footer-line footer-social"><a href="https://www.linkedin.com/company/lead-central-one/" target="_blank" rel="noopener">Follow Lead Central on LinkedIn &rarr;</a></p>
@@ -252,14 +252,9 @@
       <a href="licensee-directory.html">Licensee Directory</a>
       <a href="code-enforcement.html">Code Enforcement Leads</a>
     </div>
-    <div class="footer-links">
-      <p class="footer-head">The services arm</p>
-      <p class="footer-line"><strong>Blair Digital Studios</strong> builds what the feeds point to: websites, Google profiles, booking, and AI follow-up for local businesses and licensed practices.</p>
-      <a href="https://theblairdigitalstudios.com" target="_blank" rel="noopener">theblairdigitalstudios.com &rarr;</a>
-    </div>
   </div>
   <div class="wrap footer-base">
-    <span>&copy; 2026 Lead Central, Phoenix, Arizona. A Blair Digital Studios brand.</span>
+    <span>&copy; 2026 Lead Central, Phoenix, Arizona.</span>
     <span>Roadmap feeds are in development and are not yet offered for sale.</span>
   </div>
 </footer>

@@ -1,5 +1,5 @@
 // Lead Central forms — one delivery endpoint for hub interest/sample
-// requests and every Zelle order form.
+// requests and every order form.
 // Endpoint: Web3Forms API for nanadoum81@gmail.com (switched 2026-11-05
 // after FormSubmit suffered a full outage — both its form and AJAX
 // endpoints returned 522). The public forms also carry the matching
@@ -18,6 +18,12 @@
 
   function validEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  var PAY_NOTE = 'After you order, we email you an official Lead Central invoice, payable by ACH bank transfer or domestic wire.';
+
+  function planTag(shortPlan) {
+    return 'plan-' + String(shortPlan || 'inquiry').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
   function send(form, payload) {
@@ -74,7 +80,9 @@
         name: name,
         email: email,
         feed: vertical,
-        note: note
+        note: note,
+        source: 'leadcentralaz.com',
+        tags: 'leadcentralaz.com, inquiry, ' + planTag(vertical.split(' — ')[0])
       }).then(function (ok) {
         button.disabled = false;
         interestStatus.textContent = ok
@@ -116,41 +124,56 @@
         return;
       }
 
+      var territoryField = field(form, 'territory');
+      var territory = territoryField ? territoryField.value.trim() : '';
+      if (territoryField && !territory) {
+        status.textContent = 'Please enter your territory or metro.';
+        return;
+      }
       var amount = option.getAttribute('data-amount');
       var shortPlan = option.getAttribute('data-short-plan');
       var cycle = option.getAttribute('data-cycle');
       panel.querySelector('.zelle-amount').textContent = amount;
-      panel.querySelector('.zelle-memo').textContent = business + ' — ' + shortPlan;
+      var planOut = panel.querySelector('.order-plan');
+      if (planOut) planOut.textContent = plan;
       panel.querySelector('.zelle-cycle').textContent = cycle === 'monthly'
-        ? 'This monthly plan renews by Zelle each month. No card is kept on file, and you can cancel anytime by simply not renewing.'
+        ? 'This monthly plan is invoiced each month. No card is kept on file, and you can cancel anytime by simply not renewing.'
         : (cycle === 'annual'
-          ? 'This annual plan is one Zelle payment for the year — no monthly renewal and no card on file.'
-          : 'This is a one-time Zelle payment — no subscription, no renewal, and no card on file.');
-      panel.classList.add('visible');
-      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          ? 'This annual plan is one invoice for the year — no monthly renewal and no card on file.'
+          : (cycle === 'system'
+            ? 'Lead System is invoiced as the setup fee, then monthly. No card is kept on file.'
+            : (cycle === 'quote'
+              ? 'We will follow up with a custom quote for your company.'
+              : 'This is a one-time invoice — no subscription, no renewal, and no card on file.')));
 
       var button = form.querySelector('button[type="submit"]');
       button.disabled = true;
       status.textContent = 'Sending your order details…';
       var payload = {
-        subject: 'Lead Central order — ' + form.getAttribute('data-feed'),
+        subject: 'Lead Central order — ' + form.getAttribute('data-feed') + ' — ' + shortPlan,
         feed: form.getAttribute('data-feed'),
         name: name,
         business: business,
         email: email,
         phone: phone,
         plan: plan,
-        amount_due_by_zelle: amount,
-        zelle_recipient: 'EMMANUEL',
-        zelle_tag: 'nanadoum81@gmail.com',
-        zelle_memo: business + ' — ' + shortPlan
+        amount: amount,
+        billing_cycle: cycle,
+        payment: 'Official Lead Central invoice (ACH or domestic wire)',
+        source: 'leadcentralaz.com',
+        tags: 'leadcentralaz.com, order, ' + planTag(shortPlan)
       };
       if (tradeField) payload.trade = trade;
+      if (territoryField) payload.territory = territory;
       send(form, payload).then(function (ok) {
         button.disabled = false;
+        if (ok) {
+          panel.classList.add('visible');
+          panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
         status.textContent = ok
-          ? 'Order details sent. Now send the Zelle payment below — activation happens the same day it confirms.'
-          : 'Your Zelle instructions are ready below. We couldn\'t confirm the order-details delivery just now, so keep the memo line exactly as shown when you pay.';
+          ? 'Order received. ' + PAY_NOTE + ' Activation happens the same day payment confirms.'
+          : 'We couldn\'t confirm your order went through just now. Please try once more in a moment — your details are still in the form.';
       });
     });
   });

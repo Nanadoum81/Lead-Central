@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Permit Central — Fresh Permit Leads, Every Morning</title>
+<meta name="description" content="Fresh permit leads, pulled nightly from live municipal data, delivered to your inbox every morning.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Permit Central — Fresh Permit Leads, Every Morning">
+<meta property="og:description" content="Fresh permit leads, pulled nightly from live municipal data, delivered to your inbox every morning.">
+<meta property="og:url" content="https://leadcentralaz.com/gateway/">
+<meta property="og:image" content="https://leadcentralaz.com/assets/lead-central-og-v2.png">
+<link rel="canonical" href="https://leadcentralaz.com/gateway/">
+
 <style>
 :root{
   --ink:#0a0d12; --ink2:#10141c; --panel:#131926; --line:#232c3f;
@@ -83,14 +91,23 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 34px;text
   .ttrack{animation:none}
   .dot{animation:none}
 }
+.tiers{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1000px){.tiers{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.tiers{grid-template-columns:1fr}}
+@media(max-width:760px){.hbar{padding:12px 20px;flex-wrap:wrap;gap:10px}} @media(max-width:640px){.hbar{gap:10px}.logo{font-size:16px;letter-spacing:.08em;white-space:nowrap}.hnav{gap:8px}}
+
+.tier-cta{display:inline-block;margin-top:14px;padding:10px 18px;border-radius:8px;background:#d4a437;color:#0a1f36;font-weight:700;text-decoration:none}
+.tier-cta:hover{filter:brightness(1.08)}
 </style>
+<link rel="icon" type="image/png" href="/assets/lead-central-favicon-v2.png">
 </head>
 <body>
 <header>
   <div class="wrap hbar">
     <div class="logo">PERMIT <b>CENTRAL</b></div>
     <nav class="hnav">
-      <a class="hbtn" href="https://leadcentralaz.com/demo/">Client Login</a>
+      <a class="hbtn" href="https://leadcentralaz.com/demo/">See a sample</a>
+      <a class="hbtn gold" href="https://leadcentralaz.com/permit-central.html#order">Order</a>
       <a class="hbtn gold" href="#pricing">See Pricing</a>
     </nav>
   </div>
@@ -136,27 +153,38 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 34px;text
 
 <section class="pricing wrap" id="pricing">
   <h2>Own the system. Stop renting leads.</h2>
-  <p class="sub">Three ways in — every tier runs on the same live permit pipeline.</p>
+  <p class="sub">Feeds are sold per trade. Annual feed plans include 2 months free.</p>
   <div class="tiers">
     <div class="tier">
       <div class="tk">Tier 1</div>
       <h3>Lead Feed</h3>
-      <div class="price">$495<span class="per"> /mo</span></div>
-      <p>The daily digest for one trade and one territory — fresh permit leads in your inbox every morning, with the lead file to work them.</p>
+      <div class="price">$149<span class="per"> /mo</span></div>
+      <div class="per">or $1,490/year &middot; 2 months free</div>
+      <p>One trade in one exclusive territory. Daily digest plus CSV.</p>
+      <a class="tier-cta" href="https://leadcentralaz.com/permit-central.html#order">Choose Lead Feed</a>
+    </div>
+    <div class="tier">
+      <div class="tk">Tier 1</div>
+      <h3>Lead Feed Metro</h3>
+      <div class="price">$299<span class="per"> /mo</span></div>
+      <div class="per">or $2,990/year &middot; 2 months free</div>
+      <p>One trade across a full metro.</p>
+      <a class="tier-cta" href="https://leadcentralaz.com/permit-central.html#order">Choose Lead Feed Metro</a>
     </div>
     <div class="tier mid">
       <div class="tk">Tier 2</div>
       <h3>Lead System</h3>
-      <div class="price">$50,000</div>
-      <div class="per">year one</div>
-      <p>The full interactive CRM deployed for your company — dashboard, pipeline runs, subscribers, and the client view, wired to the live feeds.</p>
+      <div class="price">$2,500<span class="per"> setup</span></div>
+      <div class="per">plus $497/month</div>
+      <p>CRM, AI receptionist, and the feed.</p>
+      <a class="tier-cta" href="https://leadcentralaz.com/permit-central.html#order">Order Lead System</a>
     </div>
     <div class="tier">
       <div class="tk">Tier 3</div>
       <h3>Revenue System</h3>
-      <div class="price">$100,000</div>
-      <div class="per">year one</div>
-      <p>The complete build for operators running multiple markets — the full system, deployed end to end across your territories.</p>
+      <div class="price">Custom quote</div>
+      <p>For multi-location companies.</p>
+      <a class="tier-cta" href="https://leadcentralaz.com/index.html#interest">Request a custom quote</a>
     </div>
   </div>
 </section>

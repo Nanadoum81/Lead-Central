@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lead Central — Permit Central Arizona · Operator Console &amp; Subscriber View</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="See the morning permit digest and lead file a subscriber works from.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lead Central — Permit Central Arizona sample view">
+<meta property="og:description" content="See the morning permit digest and lead file a subscriber works from.">
+<meta property="og:url" content="https://leadcentralaz.com/demo/">
+<meta property="og:image" content="https://leadcentralaz.com/assets/lead-central-og-v2.png">
+<link rel="canonical" href="https://leadcentralaz.com/demo/">
+
 <style>
 :root{
   --violet:#6d28d9; --violet-dark:#4c1d95; --violet-soft:#ede9fe;
@@ -182,6 +191,7 @@ th.num{text-align:right}
   .bar-row{grid-template-columns:100px 1fr 80px}
 }
 </style>
+<link rel="icon" type="image/png" href="/assets/lead-central-favicon-v2.png">
 </head>
 <body>
 <div class="app">
@@ -409,7 +419,7 @@ function openClient(i){
       <div class="avatar" style="width:46px;height:46px;font-size:15px">${esc(s.business.split(" ").map(w=>w[0]).slice(0,2).join(""))}</div>
       <div style="flex:1;min-width:220px"><h2 style="font-size:18px">${esc(s.business)}</h2>
         <div class="small mut">${esc(s.email)} · ${esc(s.cities.join(", "))}</div></div>
-      <div>${s.trades.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}${pill("Sample feed · $99/mo tier","violet")}</div>
+      <div>${s.trades.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}${pill("Sample feed · Lead Feed · $149/mo","violet")}</div>
     </div></div>
     <div class="callout violet mb"><div><h3>This is the deliverable the subscription buys</h3>
       <p>Every morning at ${esc(DATA.sendTime)}, ${esc(s.business)} gets a digest email with the newest permits in their trade and
