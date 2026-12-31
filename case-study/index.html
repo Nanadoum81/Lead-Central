@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Lead Central: Forward Deployed Engineering case study by Emmanuel Nanadoum</title>
+<link rel="canonical" href="https://leadcentralaz.com/case-study/">
+<link rel="icon" type="image/png" href="assets/lead-central-favicon-v2.png">
+<link rel="apple-touch-icon" href="assets/lead-central-favicon-v2.png">
+<meta name="description" content="Lead Central: a nightly permit-lead pipeline architected, directed and operated by Emmanuel Nanadoum with AI-assisted development.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lead Central">
+<meta property="og:title" content="Lead Central: a nightly permit-lead pipeline, logged end to end.">
+<meta property="og:description" content="Forward Deployed Engineering case study by Emmanuel Nanadoum, Founder, Lead Central.">
+<meta property="og:url" content="https://leadcentralaz.com/case-study/">
+<meta property="og:image" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
+<meta property="og:image:secure_url" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lead Central engineering log by Emmanuel Nanadoum">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lead Central: a nightly permit-lead pipeline, logged end to end.">
+<meta name="twitter:description" content="Forward Deployed Engineering case study by Emmanuel Nanadoum, Founder, Lead Central.">
+<meta name="twitter:image" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
+<meta name="twitter:image:alt" content="Lead Central engineering log by Emmanuel Nanadoum">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEEEEC;--panel:#F8F8F7;--ink:#111;--line:#CFCFCB;--line2:#E1E1DD;--mut:#5F5F5B;--ok:#1E7A3C;--err:#B3261E;--term:#151515}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6}
+img{max-width:100%;display:block;height:auto}
+a{color:var(--ink)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+.wrap{width:min(1180px,100% - 56px);margin:0 auto}
+
+.bar{border-bottom:1px solid var(--ink);background:var(--bg)}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.04em}
+.bar .l{display:flex;gap:18px;align-items:center}
+.bar .tag{background:var(--ink);color:#fff;padding:2px 8px}
+.bar nav{display:flex;gap:18px}
+.bar nav a{text-decoration:none;color:var(--mut)}
+.bar nav a:hover{color:var(--ink)}
+
+.hero{padding:64px 0 40px}
+.kicker{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mut);letter-spacing:.06em}
+h1{font-size:clamp(34px,4.6vw,58px);line-height:1.05;letter-spacing:-.025em;font-weight:600;margin:14px 0 0;max-width:900px}
+.sub{max-width:720px;color:#333;font-size:18px;margin:20px 0 0}
+.sub b{font-weight:600}
+
+.hero-grid{display:grid;grid-template-columns:1.08fr 1fr;gap:22px;margin-top:44px;align-items:stretch}
+.term{background:var(--term);color:#D6D6D2;border-radius:6px;overflow:hidden;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.75;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.term .th{display:flex;justify-content:space-between;background:#242424;color:#A8A8A4;padding:8px 14px;font-size:12px;border-bottom:1px solid #333}
+.term pre{margin:0;padding:16px 16px 18px;white-space:pre;overflow-x:auto;font:inherit}
+.term .c{color:#7E7E7A}
+.term .e{color:#FF6B61}
+.term .w{color:#F2C14E}
+.term .o{color:#6FD08C}
+.term .d{color:#8FB8E8}
+.note{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);margin-top:10px}
+
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px 12px;display:flex;flex-direction:column}
+.diagram .dh{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:8px}
+.diagram svg{width:100%;height:auto;flex:1}
+.diagram .df{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}
+
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:44px}
+.facts > div{padding:16px 18px;border-left:1px solid var(--line)}
+.facts > div:first-child{border-left:0;padding-left:0}
+.facts .n{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:500;letter-spacing:-.02em}
+.facts .l{font-size:13.5px;color:var(--mut);margin-top:2px}
+
+section{padding:84px 0 0}
+.shead{display:grid;grid-template-columns:180px 1fr;gap:24px;border-top:1px solid var(--ink);padding-top:18px;margin-bottom:30px}
+.shead .no{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--mut);padding-top:8px}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:600}
+.shead p{margin:10px 0 0;color:#333;max-width:680px}
+.body{margin-left:204px}
+p{margin:0 0 16px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.src{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:13px}
+.src th{text-align:left;font-weight:500;color:var(--mut);border-bottom:1px solid var(--ink);padding:6px 8px 6px 0}
+.src td{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}
+.src .ok{color:var(--ok)}
+.src .err{color:var(--err)}
+
+.story{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;padding:34px 0;border-top:1px solid var(--line)}
+.story:first-child{border-top:0;padding-top:0}
+.story h3{font-size:24px;margin:0 0 12px;letter-spacing:-.015em;font-weight:600}
+.story h3 span{font-family:'IBM Plex Mono',monospace;font-weight:500;margin-right:10px}
+.story.flip .txt{order:2}
+figure{margin:0}
+.shot{border:1px solid var(--line);background:#fff;border-radius:4px;overflow:hidden}
+.shot img{width:100%}
+figcaption{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);margin-top:8px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:4px}
+.panel .ph{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);padding:8px 12px;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between}
+.trend{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 12px 14px;gap:8px}
+.trend > div{text-align:center;border-left:1px solid var(--line2)}
+.trend > div:first-child{border-left:0}
+.trend .n{font-family:'IBM Plex Mono',monospace;font-size:30px}
+.trend .z .n{color:var(--err)}
+.trend .l{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;justify-content:space-around;height:90px;padding:0 18px 0;gap:8px}
+.bars i{display:block;width:100%;max-width:54px;background:#2A2A2A}
+.bars .z{background:var(--err);height:3px!important}
+
+.stages{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);background:var(--panel)}
+.stages > div{padding:16px 14px;border-left:1px solid var(--line2)}
+.stages > div:first-child{border-left:0}
+.stages .i{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mut)}
+.stages .s{font-weight:600;margin-top:4px}
+.stages .d{font-size:13.5px;color:#444;margin-top:4px}
+
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.exp{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.exp > div{padding:20px 18px;border-left:1px solid var(--line)}
+.exp > div:first-child{border-left:0;padding-left:0}
+.exp .n{font-family:'IBM Plex Mono',monospace;font-size:34px;letter-spacing:-.02em}
+.exp .l{font-size:14px;color:#333;margin-top:4px}
+
+.skills{width:100%;border-collapse:collapse}
+.skills td{border-bottom:1px solid var(--line);padding:12px 10px 12px 0;vertical-align:top}
+.skills td:first-child{font-family:'IBM Plex Mono',monospace;font-size:13px;width:210px;color:var(--ink)}
+.skills tr:first-child td{border-top:1px solid var(--ink)}
+
+.close{margin-top:84px;border-top:1px solid var(--ink);padding:36px 0 56px}
+.close .wrap2{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end}
+.links{display:flex;flex-direction:column;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.links a{text-decoration:none;border-bottom:1px solid var(--ink);width:max-content}
+.foot{border-top:1px solid var(--line);padding:14px 0;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut)}
+.foot .wrap{display:flex;justify-content:space-between}
+
+@media (max-width:900px){
+  .hero-grid,.two,.story{grid-template-columns:1fr}
+  .story.flip .txt{order:0}
+  .body{margin-left:0}
+  .shead{grid-template-columns:1fr;gap:4px}
+  .stages{grid-template-columns:repeat(3,1fr)}
+  .stages > div:nth-child(4){border-left:0}
+  .stages > div:nth-child(n+4){border-top:1px solid var(--line2)}
+  .gal{grid-template-columns:1fr}
+  .exp{grid-template-columns:repeat(2,1fr)}
+  .exp > div:nth-child(3){border-left:0;padding-left:0}
+  .exp > div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 36px)}
+  .bar nav{display:none}
+  .hero{padding:40px 0 28px}
+  section{padding-top:60px}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .facts > div:nth-child(3){border-left:0;padding-left:0}
+  .facts > div:nth-child(n+3){border-top:1px solid var(--line)}
+  .facts > div{padding:14px 12px}
+  .term{font-size:11.5px}
+  .stages{grid-template-columns:repeat(2,1fr)}
+  .stages > div:nth-child(odd){border-left:0}
+  .stages > div:nth-child(n+3){border-top:1px solid var(--line2)}
+  .skills td:first-child{width:120px}
+  .close .wrap2{grid-template-columns:1fr}
+}
+
+.build{margin-top:36px;border-top:1px solid var(--ink)}
+.build > div{display:grid;grid-template-columns:44px 190px 1fr 280px;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.build .i{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut)}
+.build .k{font-weight:600}
+.build .v{color:#333;font-size:15px}
+.build .tool{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);text-align:right}
+@media (max-width:900px){.build > div{grid-template-columns:36px 1fr}.build .v,.build .tool{grid-column:2;text-align:left}}
+
+.hero-grid>*,.term,.diagram,.two>*,.story>*{min-width:0}
+@media (max-width:640px){.term pre{white-space:pre-wrap;padding-left:12px;padding-right:10px;font-size:10.5px;overflow-x:hidden}}
+.runlog .c{display:block}
+.runlog .ln{display:grid;grid-template-columns:8ch 12.5ch minmax(0,1fr)}
+.runlog .body{display:contents}
+.term .th{gap:12px}
+@media (max-width:640px){
+.term .runlog{font-size:11.5px;line-height:1.65}
+.runlog .ln{grid-template-columns:7ch minmax(0,1fr);column-gap:6px;padding:4px 0;white-space:normal}
+.runlog .body{display:block;min-width:0}
+.runlog .body .d::after{content:" "}
+.term .th{font-size:10.5px;padding:8px 12px}
+.term .th span,.diagram .dh span{white-space:nowrap}
+.diagram .dh{gap:10px;font-size:10.5px}
+}
+
+.lc{width:auto;max-width:100%;object-fit:contain;flex-shrink:0}
+.bar .wrap{padding:14px 0}
+.bar-brand{display:flex;align-items:center;text-decoration:none}
+.lc-bar{height:36px}
+.bar-kind{border-left:1px solid var(--line);padding-left:18px;color:var(--mut)}
+.hero-byline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lc-hero{height:25px;padding-right:0}
+.hero-byline>span{border-left:1px solid var(--line);padding-left:14px}
+.product-head{grid-template-columns:180px 1fr auto;align-items:start}
+.lc-product{height:34px;margin-top:5px}
+.foot{padding:24px 0}
+.foot .wrap{align-items:center;gap:16px}
+.foot-brand{display:flex;align-items:center;gap:20px}
+.lc-foot{height:30px}
+@media(max-width:900px){
+ .product-head{grid-template-columns:1fr auto;align-items:center}
+ .product-head>.no{grid-column:1;grid-row:1}
+ .product-head>.lc-product{grid-column:2;grid-row:1;margin:0 0 10px}
+ .product-head>div:not(.no){grid-column:1/-1;grid-row:2}
+}
+@media(max-width:600px){
+ .bar .wrap{padding:12px 0}
+ .bar .l{gap:12px}
+ .lc-bar{height:29px}
+ .bar-kind{padding-left:12px;font-size:11px}
+ .hero-byline{gap:10px;font-size:11.5px;letter-spacing:.025em}
+ .lc-hero{height:23px}
+ .hero-byline>span{border-left:0;padding-left:0;flex-basis:100%}
+ .lc-product{height:26px}
+ .foot .wrap{flex-direction:column;align-items:flex-start}
+ .foot-brand{flex-direction:column;align-items:flex-start;gap:12px}
+ .lc-foot{height:28px}
+}
+
+/* Final layout polish */
+h1,h2,h3{text-wrap:balance;overflow-wrap:normal}
+p,figcaption,.facts .l,.exp .l,.stages .d,.build .v,.build .tool,.note{text-wrap:pretty}
+body{overflow-wrap:normal}
+section{padding-top:80px}
+.shead{margin-bottom:32px}
+.two>*,figure,.gal>*,.build>div>*{min-width:0}
+.txt>p:last-child,.two>div>p:last-child{margin-bottom:0}
+
+.facts > div{padding:20px 20px;display:flex;flex-direction:column;gap:6px}
+.facts > div:first-child{padding-left:0}
+.facts > div:last-child{padding-right:0}
+.facts .n,.facts .l{margin:0;padding:0;border:0}
+.facts .n{line-height:1.2}
+.facts .l{line-height:1.45}
+
+.exp > div{padding:24px 20px;display:flex;flex-direction:column;gap:8px}
+.exp > div:first-child{padding-left:0}
+.exp > div:last-child{padding-right:0}
+.exp .n,.exp .l{margin:0;padding:0;border:0}
+.exp .n{line-height:1.2}
+.exp .l{line-height:1.5}
+
+.stages > div{display:flex;flex-direction:column;padding:18px 14px}
+.stages .i,.stages .s,.stages .d{padding:0;border:0}
+.stages .i{line-height:1.4}
+.stages .s{margin-top:18px;line-height:1.3}
+.stages .d{margin-top:10px;line-height:1.45}
+
+.trend{padding:16px 12px 16px;gap:0}
+.trend > div{text-align:center;border-left:1px solid var(--line2);padding:0 4px}
+.trend > div:first-child{border-left:0}
+.trend .n,.trend .l{border:0;padding:0;text-align:center;margin:0}
+.trend .n{line-height:1.2}
+.trend .l{margin-top:4px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;justify-items:center;gap:0;padding:90px 12px 0;height:auto}
+.bars i{justify-self:center}
+
+#problem .src th:first-child,#problem .src td:first-child{width:112px}
+#system .src th:nth-child(2),#system .src td:nth-child(2){font-variant-numeric:tabular-nums}
+#system .src th,#system .src td{padding-right:12px}
+#stack .two > table{align-self:start}
+.src td,#stack .build .v{text-wrap:pretty}
+.skills td:last-child{text-wrap:pretty}
+
+.hero-grid{gap:22px}
+.hero-grid > div:first-child{display:flex;flex-direction:column}
+.hero-grid .term:has(.runlog){flex:1}
+.runlog .c{margin-bottom:4px}
+.diagram{padding:0;overflow:hidden}
+.diagram .dh{padding:8px 14px;margin:0;min-height:34px;align-items:center;background:#F0F0ED}
+.diagram svg{padding:12px 12px 8px;min-height:0}
+.diagram .df{padding:10px 14px;border-top:1px dashed var(--line);line-height:1.5}
+.note{line-height:1.5}
+
+.story{align-items:start}
+.story:last-of-type{padding-bottom:34px}
+.decision{white-space:normal}
+.decision-row{display:grid;grid-template-columns:21ch minmax(0,1fr);column-gap:8px}
+#incident pre.decision{padding:16px}
+
+.shot{display:block;background:#fff;line-height:0}
+.shot img{width:100%;height:auto;object-fit:fill}
+a.live-shot{transition:border-color .15s,box-shadow .15s}
+a.live-shot:hover{border-color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+a:focus-visible{outline:2px solid #174EA6;outline-offset:3px}
+.live-caption{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 12px;flex-wrap:wrap;line-height:1.5;margin-top:10px}
+.live-cue{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;margin-left:auto;font-weight:500}
+
+.gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px;align-items:stretch}
+.gal > figure{min-width:0}
+.gal > figure:nth-child(3){grid-column:2;grid-row:2}
+.product-note{grid-column:1;grid-row:2;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:32px;display:flex;flex-direction:column;justify-content:center;align-self:start}
+/* matched by the grid below */
+.gal{display:grid}
+.product-note{align-self:stretch;margin-bottom:31px}
+.product-note .i{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);margin-bottom:16px}
+.product-note h3{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 18px;font-weight:600}
+.product-note p{color:#333;margin:0 0 26px}
+.product-links{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.product-links a{font-family:'IBM Plex Mono',monospace;font-size:13px;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line)}
+
+.section-end{display:grid;grid-template-columns:140px minmax(0,1fr);gap:20px;margin-top:32px;padding:16px 0 0;border-top:1px solid var(--line);align-items:baseline}
+.section-end>span{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);line-height:1.5}
+.section-end>p{margin:0;font-size:14px;line-height:1.5;color:#333}
+
+.build{margin-top:36px}
+.build .tool{line-height:1.6}
+#stack .term pre{font-size:12px;line-height:1.7}
+#stack .two{align-items:start}
+
+.close{margin-top:80px;border-top:0;padding:0 0 64px}
+.close-head{border-top:1px solid var(--ink);padding-top:18px;margin-bottom:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--mut)}
+.close-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:end}
+.close-layout h2{max-width:720px}
+.close-layout p{max-width:640px;margin:14px 0 0;color:#333}
+.links{gap:10px}
+
+.foot{background:#151515;color:#E8E8E3;border:0;padding:52px 0 24px}
+.foot a{color:#F4F4EF;text-decoration:none}
+.foot a:hover{text-decoration:underline;text-underline-offset:3px}
+.foot .wrap{display:block}
+.footer-main{display:grid;grid-template-columns:1.25fr 1.35fr .85fr;gap:40px;padding-bottom:40px}
+.lc-foot{height:44px}
+.footer-intro .footer-desc{margin:20px 0 28px;color:#E8E8E3;font-size:16px;line-height:1.5}
+.footer-author{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4}
+.footer-author strong{font-size:15px;font-weight:500;color:#fff}
+.footer-author span{color:#B8B8B1}
+.footer-nav{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.footer-nav>div{display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:14px;line-height:1.4}
+.footer-label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#B8B8B1;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;line-height:1.4}
+.footer-contact p{font-size:14px;line-height:1.55;color:#D6D6D0;margin:18px 0 20px}
+.footer-contact .footer-label{margin:0}
+.foot .footer-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;background:#F4F4EF;color:#111;padding:12px 16px;border-radius:4px;font-size:14px;font-weight:600;line-height:1.3}
+.foot .footer-cta:hover{background:#fff;text-decoration:none}
+.footer-stack{display:flex;gap:20px;border-top:1px solid #3B3B38;padding:18px 0;font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.6;color:#C5C5BE}
+.footer-stack>span:first-child{color:#fff;flex:none}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #3B3B38;padding-top:18px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#B8B8B1}
+.foot a:focus-visible{outline-color:#fff}
+
+@media(max-width:1100px){
+ .footer-main{grid-template-columns:1fr 1fr}
+ .footer-contact{grid-column:1/-1}
+}
+@media(max-width:900px){
+ .section-end{grid-template-columns:120px minmax(0,1fr)}
+}
+@media(max-width:640px){
+ .hero-byline{display:flex;gap:8px;align-items:center}
+ .hero-byline>span{flex:1;font-size:10.5px;letter-spacing:0;line-height:1.4;border-left:1px solid var(--line);padding-left:10px}
+}
+@media(max-width:600px){
+ section{padding-top:56px}
+ .shead{margin-bottom:24px;padding-top:16px}
+ .shead .no{padding-top:0}
+ .shead p{margin-top:10px}
+ h1{font-size:36px;line-height:1.08}
+ h2{font-size:28px;line-height:1.15}
+ .sub{font-size:16px}
+ .hero{padding:32px 0 28px}
+ .hero-grid{margin-top:28px;gap:20px}
+ .hero-byline{display:block;font-size:11px;letter-spacing:0}
+ .hero-byline .lc-hero{margin-bottom:10px}
+ .hero-byline>span{display:block;border:0;padding:0;font-size:11px;line-height:1.5}
+ 
+ .facts{margin-top:28px}
+ .facts > div,.facts > div:first-child,.facts > div:last-child{padding:16px 12px;border-left:0;border-top:0}
+ .facts > div:nth-child(odd){padding-left:0}
+ .facts > div:nth-child(even){border-left:1px solid var(--line)}
+ .facts > div:nth-child(n+3){border-top:1px solid var(--line)}
+ .exp > div,.exp > div:first-child,.exp > div:last-child{padding:18px 12px;border-left:0;border-top:0}
+ .exp > div:nth-child(odd){padding-left:0}
+ .exp > div:nth-child(even){border-left:1px solid var(--line)}
+ .exp > div:nth-child(n+3){border-top:1px solid var(--line)}
+ .exp .n{font-size:30px}
+ .facts .n{font-size:28px}
+
+ .stages > div{padding:16px 12px;border-left:0;border-top:0}
+ .stages > div:nth-child(even){border-left:1px solid var(--line2)}
+ .stages > div:nth-child(n+3){border-top:1px solid var(--line2)}
+ .stages .s{margin-top:8px}
+ .stages .d{margin-top:6px}
+ .two{gap:28px}
+
+ .src{font-size:12px}
+ .src th,.src td{padding:9px 8px 9px 0;line-height:1.45}
+ .src th:last-child,.src td:last-child{padding-right:0}
+ #problem .src th:first-child,#problem .src td:first-child{width:108px}
+ #system .src{table-layout:fixed}
+ #system .src th:nth-child(1),#system .src td:nth-child(1){width:39%}
+ #system .src th:nth-child(2),#system .src td:nth-child(2){width:21%}
+ #stack .two > table{width:100%}
+ #stack .two > table td:first-child,#stack .two > table th:first-child{width:34%}
+ .skills td:first-child{width:132px;font-size:12px}
+ .skills td:last-child{font-size:15px;line-height:1.5}
+
+ .story,.story:last-of-type{padding:28px 0;gap:20px}
+ .story:first-child{padding-top:0}
+ .panel .ph{gap:12px;align-items:center;font-size:11px}
+ .trend .n{font-size:28px}
+ .term .runlog{font-size:10.5px;line-height:1.6;padding:14px 12px}
+ .runlog .ln{grid-template-columns:6ch minmax(0,1fr);column-gap:10px;padding:3px 0}
+ .runlog .c{margin-bottom:6px}
+ .term .th{min-height:34px;align-items:center;font-size:10.5px}
+ .diagram .dh{min-height:34px;font-size:10px;padding:8px 10px}
+ .diagram svg{padding:8px 4px}
+ .diagram .df{font-size:11px;padding:10px 12px}
+ #incident pre.decision{font-size:11px;padding:14px 12px}
+ .decision-row{grid-template-columns:1fr;gap:0;padding:6px 0;line-height:1.4}
+ .decision-row+.decision-row{border-top:1px solid #303030}
+
+ #stack .term pre{font-size:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 12px}
+ .build > div{grid-template-columns:28px minmax(0,1fr);gap:6px 12px;padding:18px 0}
+ .build .tool{margin-top:2px}
+
+ .gal{grid-template-columns:1fr;gap:28px}
+ .gal > figure:nth-child(3),.product-note{grid-column:1;grid-row:auto}
+ .product-note{margin:0;padding:24px;order:1}
+ .product-note h3{font-size:25px}
+ .live-caption{font-size:11px}
+
+ .section-end{grid-template-columns:1fr;gap:5px;margin-top:26px;padding-top:14px}
+ .close{margin-top:56px;padding-bottom:44px}
+ .close-layout{grid-template-columns:1fr;gap:24px}
+ .links{align-items:flex-start}
+
+ .foot{padding:36px 0 20px}
+ .footer-main{grid-template-columns:1fr;gap:32px;padding-bottom:30px}
+ .lc-foot{height:38px}
+ .footer-intro .footer-desc{margin:16px 0 20px}
+ .footer-nav{grid-template-columns:1fr 1fr;gap:16px;font-size:13px}
+ .footer-nav>div{font-size:13px}
+ .footer-contact{grid-column:auto;border-top:1px solid #3B3B38;padding-top:24px}
+ .footer-contact p{margin:10px 0 16px}
+ .foot .footer-cta{width:100%}
+ .footer-stack{flex-direction:column;gap:6px}
+}
+
+/* Mobile timeline: give each adapter diagram a more readable presentation. */
+@media(max-width:640px){
+ .diagram .df{text-wrap:pretty}
+}
+
+
+.nw{white-space:nowrap}
+h1{max-width:1100px}
+.desktop-break{display:block}
+.bars{height:auto;padding:16px 12px 0;box-sizing:content-box}
+.decision-row{grid-template-columns:minmax(22ch,max-content) minmax(0,1fr);column-gap:4px}
+#incident pre.decision{font-size:12px}
+#incident .decision{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:20px}
+#incident .decision-row{display:contents}
+#incident .decision-row>span:nth-child(2){min-width:0}
+
+.build > div{grid-template-columns:36px 150px minmax(0,1fr) 250px;padding:15px 0}
+.build .tool{text-align:left}
+#stack .two{grid-template-columns:1.15fr .85fr;gap:32px}
+#stack .two > table td:first-child{white-space:nowrap}
+#stack .two > table td{padding-top:10px;padding-bottom:10px}
+#stack .term pre{font-size:10.5px;padding:16px}
+
+#system .src{table-layout:fixed}
+#system .src th:nth-child(1),#system .src td:nth-child(1){width:36%}
+#system .src th:nth-child(2),#system .src td:nth-child(2){width:20%}
+#system .src th:nth-child(3),#system .src td:nth-child(3){width:44%}
+.shead p{max-width:100%}
+
+.foot{font-family:'IBM Plex Sans',Helvetica,Arial,sans-serif;font-size:14px}
+.footer-main{grid-template-columns:1.5fr 1.5fr .85fr;gap:36px}
+.footer-nav{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px}
+.footer-intro .footer-desc{white-space:nowrap;font-size:16px}
+.footer-bottom,.footer-stack{font-family:'IBM Plex Mono',monospace}
+#status .close-layout{align-items:start;gap:40px}
+#status .close-layout p{margin:0}
+.close{margin-top:80px}
+
+@media(min-width:901px) and (max-width:1100px){
+ .footer-main{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+ .desktop-break{display:none}
+ .build > div{grid-template-columns:28px minmax(0,1fr)}
+ #stack .two{grid-template-columns:1fr;gap:28px}
+ #stack .term pre{font-size:12px}
+ .footer-main{grid-template-columns:1fr 1fr}
+ .footer-nav{grid-column:1/-1;grid-row:2}
+ .footer-contact{grid-column:2;grid-row:1}
+}
+@media(max-width:640px){
+ h1{font-size:34px}
+ .hero-byline{display:block}
+ .hero-byline>span{font-size:11px;letter-spacing:0}
+}
+@media(max-width:600px){
+ #incident pre.decision{font-size:11px;padding:14px 12px}
+ #incident .decision{grid-template-columns:1fr;gap:0}
+ #incident .decision-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;padding:7px 0}
+ .live-caption{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+ .live-cue{margin-left:auto}
+ #stack .two > table td:first-child{white-space:normal}
+ #stack .term pre{font-size:10.5px;white-space:pre-wrap;overflow-wrap:normal;word-break:normal}
+ .term .runlog{font-size:10px;padding:14px 10px}
+ .runlog .ln{grid-template-columns:6ch minmax(0,1fr);column-gap:8px}
+ .src{font-size:11.5px}
+ #system .src th:nth-child(1),#system .src td:nth-child(1){width:40%}
+ #system .src th:nth-child(2),#system .src td:nth-child(2){width:20%}
+ #system .src th:nth-child(3),#system .src td:nth-child(3){width:40%}
+
+ .hero-byline .sep:last-of-type{display:none}
+ .footer-main{grid-template-columns:1fr;gap:30px}
+ .footer-main>*{grid-column:auto;grid-row:auto}
+ .footer-intro .footer-desc{font-size:15px;white-space:normal}
+ .footer-nav{grid-template-columns:1fr 1fr;gap:16px}
+ .footer-bottom{align-items:flex-start}
+ .footer-bottom a{white-space:nowrap}
+ .footer-bottom>span{white-space:nowrap}
+ h1{font-size:33px;letter-spacing:-.03em}
+ .shead h2{font-size:29px}
+}
+@media(min-width:901px){
+ .gal{align-items:stretch}
+ .digest-figure{display:block}
+ .product-note{align-self:start;min-height:0}
+}
+
+
+@media(max-width:600px){
+.hero-byline>span .sep{display:inline}
+.hero-byline>span{font-size:10px;letter-spacing:0}
+.hero-byline{font-size:10px}
+.hero-byline>span .nw:last-child{white-space:nowrap}
+}
+@media(max-width:600px) and (min-width:0){
+.hero-byline > span {font-size:11px}
+
+.hero-byline > span .nw:nth-of-type(1)::after{content:none}
+.hero-byline > span .nw:nth-child(1){display:block}
+.hero-byline > span .sep:nth-child(2){display:none}
+}
+@media(max-width:600px){
+.footer-bottom{gap:12px}
+.footer-bottom>span{white-space:normal}
+}
+
+.mobile-pipeline{display:none}
+
+/* Mobile polish */
+@media screen and (max-width:640px){
+ html,body{max-width:100%;overflow-x:clip}
+ .wrap{width:calc(100% - 32px)}
+ .bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:8px 0}
+ .bar .l{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+ .bar .l::before{content:"";grid-column:1;grid-row:1}
+ .bar-brand{grid-column:2;grid-row:1;justify-self:center;min-height:44px;align-items:center;justify-content:center}
+ .lc-bar{height:29px}
+ .bar-kind{grid-column:3;grid-row:1;justify-self:end;text-align:right;border:0;padding:0;font-size:10px;letter-spacing:0;line-height:1.2;white-space:nowrap}
+
+ .hero{padding:32px 0 28px;text-align:center}
+ .hero-byline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;margin:0 auto 16px}
+ .hero-byline .lc-hero{display:block;margin:0 auto;height:27px}
+ .hero-byline>span{display:block;border:0;padding:0;text-align:center;font-size:11px;line-height:1.5;letter-spacing:0}
+ .hero h1,.hero .sub{text-align:center;margin-left:auto;margin-right:auto}
+ .hero h1{font-size:34px;line-height:1.1;margin-bottom:0}
+ .hero .sub{font-size:16px;line-height:1.6;margin-top:18px}
+ .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);text-align:left;width:100%;gap:24px}
+ .hero .note{text-align:center}
+
+ .shead,.product-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:24px}
+ .shead>.no,.product-head>.no{padding:0;text-align:center}
+ .shead>div:not(.no),.product-head>div:not(.no){width:100%}
+ .product-head>.lc-product{order:-1;margin:8px 0 8px;display:block}
+ .product-head>.no{order:-2}
+ .shead h2,.shead p{text-align:center;margin-left:auto;margin-right:auto}
+ .shead p{max-width:360px}
+
+ .facts>div,.exp>div,.stages>div{text-align:center;align-items:center;padding-left:10px!important;padding-right:10px!important}
+ .stages .d{width:100%}
+ .body>.two>div>p{text-align:left}
+ .story,.story:last-of-type{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+ .story h3{text-align:center}
+ .story .txt{text-align:center}
+ .story .txt>p+p{margin-top:12px}
+ .system{text-align:left}
+
+ .term,.diagram{width:100%;max-width:100%;text-align:left}
+ .term pre,.term .th,.runlog,.runlog *,.decision,.decision *{text-align:left}
+ .term .th{justify-content:space-between}
+ .term .runlog{font-size:11px;line-height:1.55;padding:14px 12px}
+ .runlog .ln{padding:5px 0;border-bottom:1px solid #292929}
+ /* Keep date and message compact on one visual row */
+ .runlog .ln{grid-template-columns:6ch minmax(0,1fr);column-gap:10px}
+ .runlog .body{display:block}
+ .runlog .ln:last-child{border-bottom:0}
+ #incident .decision{text-align:left;font-size:12px}
+ #incident .decision-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #stack .term pre{font-size:11px;line-height:1.65;padding:14px 12px;white-space:pre-wrap;overflow-wrap:normal;word-break:normal}
+
+ .diagram{padding:0}
+ .diagram svg{display:none}
+ .diagram .dh{padding:12px 14px;font-size:11px;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .diagram .df{font-size:12px;padding:12px 14px;text-align:center}
+ .mobile-pipeline{display:flex;flex-direction:column;padding:18px 14px;font-family:'IBM Plex Mono',monospace}
+ .mp-input{border:1px solid var(--line);border-radius:4px;padding:12px;background:#fff}
+ .mp-label{font-size:12px;color:var(--mut);text-align:center;margin-bottom:10px}
+ .mp-input ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0}
+ .mp-input li{font-size:12px;line-height:1.35;background:var(--bg);border-radius:3px;padding:8px 6px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:36px}
+ .mp-input li.failed{grid-column:1/-1;color:var(--err);background:#fff;border:1px dashed #D5A09C}
+ .mp-arrow{width:0;height:22px;border-left:1px solid #777;margin:0 auto;position:relative;flex:none}
+ .mp-arrow::after{content:"";position:absolute;bottom:0;left:-4px;width:7px;height:7px;border-right:1px solid #777;border-bottom:1px solid #777;transform:rotate(45deg) translate(-1px,-1px)}
+ .mp-node{border:1px solid #555;border-radius:4px;background:var(--panel);padding:10px 12px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:1.35}
+ .mp-node strong{font-weight:500;color:var(--ink)}
+ .mp-node span{font-size:12px;color:var(--mut);text-align:right}
+ .mp-branch{height:30px;position:relative}
+ .mp-branch::before{content:"";position:absolute;left:50%;top:0;height:14px;border-left:1px solid #777}
+ .mp-branch::after{content:"";position:absolute;left:calc(25% - 3px);right:calc(25% - 3px);top:14px;bottom:0;border-top:1px solid #777;border-left:1px solid #777;border-right:1px solid #777}
+ .mp-split,.mp-split-next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .mp-split .mp-node,.mp-split-next .mp-node{flex-direction:column;justify-content:center;text-align:center;gap:3px;padding:10px 6px;font-size:12px}
+ .mp-split .mp-node span{text-align:center}
+
+ .live-caption{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:10px}
+ .live-caption .live-cue{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0;padding:10px 14px;border:1px solid var(--ink);border-radius:4px;text-decoration:none;font-size:12px;background:transparent}
+ .product-note{text-align:center;padding:24px 20px}
+ .product-note p{text-align:center}
+ .product-links a{display:flex;align-items:center;justify-content:center;min-height:44px}
+
+ .section-end{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+ .section-end>p{text-align:center}
+ .build>.div{min-width:0}
+ #status .close-layout{text-align:center;gap:20px}
+ .links{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+ .links a{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:1px solid var(--ink);border-radius:4px;padding:10px 14px;text-align:center}
+
+ .foot{padding:40px 0 24px;text-align:center}
+ .footer-main{display:flex;flex-direction:column;align-items:center;gap:30px;text-align:center;padding-bottom:28px}
+ .footer-intro,.footer-nav,.footer-nav>div,.footer-contact{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+ .footer-nav{gap:28px}
+ .footer-nav>div{gap:0}
+ .foot .lc-foot{margin:0 auto}
+ .footer-intro .footer-desc{white-space:nowrap;text-align:center;font-size:15px}
+ .footer-author{align-items:center;text-align:center}
+ .footer-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;text-align:center}
+ .footer-label{text-align:center;margin-bottom:6px}
+ .footer-contact{border-top:1px solid #3B3B38;padding-top:28px}
+ .footer-contact p{text-align:center}
+ .foot .footer-cta{width:100%;min-height:48px;justify-content:center;padding:12px 16px}
+ .footer-stack{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 0}
+ .footer-bottom{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+ .footer-bottom a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+
+ a{min-width:44px}
+}
+
+@media screen and (max-width:640px){
+ .term .runlog{padding:14px 10px;font-size:11px;letter-spacing:-.025em;line-height:1.5}
+ .runlog .ln{padding:5px 0;border-bottom:0;column-gap:8px}
+ .runlog .body > span:last-child{text-wrap:balance}
+}
+
+.stack-items{display:flex;flex-wrap:wrap;gap:2px 6px}
+.stack-item{white-space:nowrap}
+@media screen and(max-width:640px){.stack-items{justify-content:center}}
+@media screen and (max-width:640px){.stack-items{justify-content:center}}
+
+#problem > .wrap > .body > .section-end{grid-column:1/-1;margin-top:4px}
+#problem .src th:first-child,#problem .src td:first-child{width:56px}
+
+@media(min-width:1101px){
+ .hero h1{font-size:54px;max-width:1180px}
+ .sub{max-width:900px}
+}
+@media screen and (max-width:640px){
+ .term .runlog{font-size:11px;letter-spacing:-.025em;padding:14px 10px;line-height:1.5}
+ .runlog .ln{grid-template-columns:6ch minmax(0,1fr);padding:6px 0}
+ .runlog .body>span:last-child{text-wrap:balance}
+}
+.mobile-log-break{display:none}
+@media screen and (max-width:640px){.mobile-log-break{display:block}}
+@media screen and (max-width:640px){
+ .shead p{text-wrap:balance}
+ .live-caption .live-cue{gap:6px}
+}
+@media screen and (max-width:640px){
+ .hero-byline>span .nw:last-child{display:block}
+ .hero-byline>span .sep:nth-child(4){display:none}
+}
+
+@media print{.footer-role{display:block}.footer-role-sep{display:none}.footer-role:last-child{margin-top:3px}}
+</style>
+</head>
+<body>
+
+<header class="bar" id="top"><div class="wrap">
+  <div class="l"><a class="bar-brand" href="#top" aria-label="Lead Central engineering log, top"><img class="lc lc-bar" src="assets/lead-central-logo-v2.png" alt="Lead Central" width="1430" height="380"></a><span class="bar-kind">engineering log</span></div>
+  <nav><a href="#problem">problem</a><a href="#system">system</a><a href="#incident">incident</a><a href="#product">product</a><a href="#expansion">expansion</a></nav>
+</div></header>
+
+<div class="wrap hero">
+  <div class="kicker hero-byline"><img class="lc lc-hero" src="assets/lead-central-logo-v2.png" alt="Lead Central" width="1430" height="380"><span><span class="nw">Emmanuel Nanadoum</span><span class="sep"> · </span><span class="nw">Founder, Lead Central</span><span class="sep"> · </span><span class="nw">Forward Deployed Engineering case study</span></span></div>
+  <h1>Lead Central: a nightly <span class="nw">permit&#8209;lead</span> pipeline,<br class="desktop-break"> logged end to end.</h1>
+  <p class="sub">I founded Lead Central, and I <b>architected, directed and operate</b> the production system behind it with AI&#8209;assisted development. This log walks through how it ingests nine city feeds, what happened when Phoenix returned zero, and how it became a product for contractors.</p>
+
+  <div class="hero-grid">
+    <div>
+      <div class="term" role="img" aria-label="Pipeline run records for December 26 to 31, reconstructed">
+        <div class="th"><span>lead-central · run records</span><span>Dec 26 – Dec 31, 2026</span></div>
+<pre class="runlog"><span class="c"># phoenix permits per nightly pull</span><span class="ln"><span>Dec 26</span><span class="body"><span class="d">[ingest]</span><span>phoenix permits=689 <span class="o">ok</span></span></span></span><span class="ln"><span>Dec 27</span><span class="body"><span class="d">[ingest]</span><span>phoenix permits=689 <span class="o">ok</span></span></span></span><span class="ln"><span>Dec 28</span><span class="body"><span class="d">[ingest]</span><span>phoenix permits=0 <span class="e">OUTAGE</span></span></span></span><span class="ln"><span>Dec 28</span><span class="body"><span class="d">[ingest]</span><span>chandler <span class="e">FAIL</span> no public API</span></span></span><span class="ln"><span>Dec 28</span><span class="body"><span class="d">[normalize]</span><span>1,917 records <br class="mobile-log-break">from the other 7 feeds</span></span></span><span class="ln"><span>Dec 28</span><span class="body"><span class="d">[gate]</span><span>phoenix digests held <br class="mobile-log-break"><span class="w">no empty digest mailed</span></span></span></span><span class="ln"><span>Dec 29</span><span class="body"><span class="d">[ingest]</span><span>phoenix permits=723 <span class="o">ok</span></span></span></span><span class="ln"><span>Dec 29</span><span class="body"><span class="d">[ingest]</span><span>2,657 permits, 8 live feeds</span></span></span><span class="ln"><span>Dec 29</span><span class="body"><span class="d">[send]</span><span>13/13 digests sent <span class="o">ok</span></span></span></span><span class="ln"><span>Dec 30</span><span class="body"><span class="d">[send]</span><span>13/13 digests sent <span class="o">ok</span></span></span></span><span class="ln"><span>Dec 31</span><span class="body"><span class="d">[send]</span><span>13/13 digests sent <span class="o">ok</span></span></span></span></pre>
+      </div>
+      <div class="note">Reconstructed from run records. Dates and counts only; the records do not carry per-event clock times.</div>
+    </div>
+    <div class="diagram">
+      <div class="dh"><span>pipeline · nightly</span><span>05:30 render → 07:00 send</span></div>
+      <svg viewBox="0 0 560 330" fill="none" stroke="#111" stroke-width="1" font-family="IBM Plex Mono, monospace" font-size="11">
+        <g stroke="#777">
+          <path d="M132 30 C170 30 168 150 206 150"/><path d="M132 60 C170 60 168 150 206 150"/><path d="M132 90 C170 90 168 150 206 150"/><path d="M132 120 C170 120 168 150 206 150"/><path d="M132 150 L206 150"/><path d="M132 180 C170 180 168 150 206 150"/><path d="M132 210 C170 210 168 150 206 150"/><path d="M132 240 C170 240 168 150 206 150"/><path d="M132 280 C174 280 174 160 206 158" stroke-dasharray="3 3" stroke="#B3261E"/>
+        </g>
+        <g fill="#111" stroke="none" text-anchor="end">
+          <text x="122" y="34">Mesa · Socrata</text><text x="122" y="64">Phoenix · ArcGIS</text><text x="122" y="94">Tempe · ArcGIS</text><text x="122" y="124">Peoria · ArcGIS</text><text x="122" y="154">Maricopa County</text><text x="122" y="184">Gilbert · ArcGIS</text><text x="122" y="214">Scottsdale</text><text x="122" y="244">Tucson · 2 layers</text><text x="122" y="284" fill="#B3261E">Chandler · no API</text>
+        </g>
+        <text x="4" y="12" fill="#5F5F5B" stroke="none">9 adapters</text>
+        <g stroke="#555" stroke-width="1">
+          <path d="M302 150 L356 150"/><path d="M424 150 L466 150"/>
+          <path d="M507 174 L507 214"/>
+          <path d="M466 232 L344 232"/>
+          <path d="M275 250 L275 284"/><path d="M507 250 L507 284"/>
+        </g>
+        <g fill="#F8F8F7">
+          <rect x="206" y="126" width="96" height="48" rx="2"/>
+          <rect x="356" y="126" width="68" height="48" rx="2"/>
+          <rect x="466" y="126" width="82" height="48" rx="2"/>
+        </g>
+        <g fill="#F8F8F7">
+          <rect x="466" y="214" width="82" height="36" rx="2"/>
+          <rect x="206" y="214" width="138" height="36" rx="2"/>
+          <rect x="206" y="284" width="138" height="36" rx="2"/>
+          <rect x="466" y="284" width="82" height="36" rx="2"/>
+        </g>
+        <g fill="#111" stroke="none" text-anchor="middle">
+          <text x="254" y="147">normalize</text>
+          <text x="390" y="154">tag</text><text x="507" y="154">render</text>
+          <text x="507" y="236">gate</text><text x="275" y="236">07:00 send</text>
+          <text x="275" y="306">workspace + CRM</text><text x="507" y="306">monitor</text>
+        </g>
+        <g fill="#5F5F5B" stroke="none" font-size="10" text-anchor="middle">
+          <text x="254" y="163">14 fields</text>
+          <text x="524" y="198">05:30</text>
+          <text x="405" y="224">message ID</text>
+        </g>
+      </svg>
+<div class="mobile-pipeline" role="img" aria-label="Pipeline: nine adapters feed normalize, which creates a 14-field schema, then tag, render at 05:30, gate, 07:00 send, and workspace and CRM. The gate also connects to monitor.">
+ <div class="mp-input">
+   <div class="mp-label">9 adapters</div>
+   <ul><li>Mesa · Socrata</li><li>Phoenix · ArcGIS</li><li>Tempe · ArcGIS</li><li>Peoria · ArcGIS</li><li>Maricopa County</li><li>Gilbert · ArcGIS</li><li>Scottsdale</li><li>Tucson · 2 layers</li><li class="failed">Chandler · no API</li></ul>
+ </div>
+ <div class="mp-arrow" aria-hidden="true"></div>
+ <div class="mp-node"><strong>normalize</strong><span>14&#8209;field schema</span></div>
+ <div class="mp-arrow" aria-hidden="true"></div>
+ <div class="mp-node"><strong>tag</strong><span>Trade keyword rules</span></div>
+ <div class="mp-arrow" aria-hidden="true"></div>
+ <div class="mp-node"><strong>render</strong><span>05:30</span></div>
+ <div class="mp-arrow" aria-hidden="true"></div>
+ <div class="mp-node"><strong>gate</strong><span>Hold unsafe digests</span></div>
+ <div class="mp-branch" aria-hidden="true"></div>
+ <div class="mp-split">
+   <div class="mp-node"><strong>07:00 send</strong><span>message ID</span></div>
+   <div class="mp-node"><strong>monitor</strong><span>Track each run</span></div>
+ </div>
+ <div class="mp-split-next">
+   <div><div class="mp-arrow" aria-hidden="true"></div><div class="mp-node"><strong>workspace + CRM</strong></div></div>
+   <div></div>
+ </div>
+</div>
+
+      <div class="df">Every stage logged · Chandler fails loudly · delivery verified</div>
+    </div>
+  </div>
+
+  <div class="facts">
+    <div><div class="n">9</div><div class="l">source adapters, 8 live feeds + Chandler</div></div>
+    <div><div class="n">14</div><div class="l">fields in the shared schema</div></div>
+    <div><div class="n">13/13</div><div class="l">digests sent Dec 29, 30 and 31</div></div>
+    <div><div class="n">0</div><div class="l">empty digests mailed in the Dec 28 outage</div></div>
+  </div>
+</div>
+
+<section id="problem"><div class="wrap">
+  <div class="shead"><div class="no">00 / context</div><div><h2>Problem: contractors hear about jobs too late.</h2><p>Permit data is public, but scattered across city systems that disagree on everything.</p></div></div>
+  <div class="body two">
+    <div>
+      <p>Contractors often find new work through word of mouth, marketplaces that resell the same lead to several competitors, or by driving past job sites. By then, someone else usually has it.</p>
+      <p>Issued building permits are the earliest public signal of upcoming trade work. But each municipality publishes on a different platform, such as ArcGIS, Socrata, an Accela or EnerGov export, with different field names, date formats and failure modes. Feed verification caught a retired Mesa dataset and wrong field names for Tucson and Gilbert before they could ship bad data.</p>
+    </div>
+    <div>
+      <table class="src">
+        <tr><th>ID</th><th>requirement</th></tr>
+        <tr><td>R1</td><td>Every morning, without a human</td></tr>
+        <tr><td>R2</td><td>One digest, one dataset</td></tr>
+        <tr><td>R3</td><td>Only what is relevant to the subscriber's trade and cities</td></tr>
+        <tr><td>R4</td><td>Never ship wrong numbers</td></tr>
+        <tr><td>R5</td><td>Failure is a defect, not a surprise</td></tr>
+        <tr><td>R6</td><td>Proof over claims: every stage leaves a log</td></tr>
+      </table>
+    </div>
+  <div class="section-end"><span>design principle</span><p>Every subscriber receives one consistent digest, regardless of which city supplied the underlying records.</p></div>
+</div>
+</div></section>
+
+<section id="system"><div class="wrap">
+  <div class="shead"><div class="no">01 / system</div><div><h2>Nine adapters into one <span class="nw">14&#8209;field</span> schema.</h2><p>Downstream stages never need to know a city's native format.</p></div></div>
+  <div class="body">
+    <div class="stages">
+      <div><div class="i">05:30</div><div class="s">Ingest</div><div class="d">One adapter per municipal source.</div></div>
+      <div><div class="i">05:30</div><div class="s">Normalize</div><div class="d">14&#8209;field schema; permit number as identity.</div></div>
+      <div><div class="i">05:30</div><div class="s">Tag</div><div class="d">Trade keyword rules.</div></div>
+      <div><div class="i">05:30</div><div class="s">Render</div><div class="d">One digest per subscriber, logged first.</div></div>
+      <div><div class="i">07:00</div><div class="s">Deliver</div><div class="d">Resend; provider message ID per send.</div></div>
+      <div><div class="i">after</div><div class="s">Monitor</div><div class="d">A render error blocks the send.</div></div>
+    </div>
+    <div class="two" style="margin-top:34px">
+      <div>
+        <p><b>Chandler fails loudly.</b> Chandler has no public API, so its adapter fails loudly by design instead of pretending the feed is healthy. A silent failure is the worst outcome this system can produce, worse than a loud crash or a late email.</p>
+        <p><b>The gate.</b> A render error blocks the 07:00 send. A feed that returns zero is isolated, its digests are held, and the outage is reported. The send gate holds any digest that would be empty, so a subscriber never receives a blank email.</p>
+      </div>
+      <div>
+        <table class="src">
+          <tr><th>Dec 28 pull</th><th>records</th><th>status</th></tr>
+          <tr><td>Maricopa County</td><td>570</td><td class="ok">ok</td></tr>
+          <tr><td>Tucson</td><td>365</td><td class="ok">ok</td></tr>
+          <tr><td>Gilbert</td><td>301</td><td class="ok">ok</td></tr>
+          <tr><td>Mesa</td><td>286</td><td class="ok">ok</td></tr>
+          <tr><td>Peoria</td><td>210</td><td class="ok">ok</td></tr>
+          <tr><td>Tempe</td><td>182</td><td class="ok">ok</td></tr>
+          <tr><td>Scottsdale</td><td>3</td><td class="ok">ok</td></tr>
+          <tr><td>Phoenix</td><td>0</td><td class="err">OUTAGE</td></tr>
+          <tr><td>Chandler</td><td>—</td><td class="err">FAIL · no public API</td></tr>
+          <tr><td>normalized total</td><td>1,917</td><td></td></tr>
+        </table>
+      </div>
+    </div>
+  <div class="section-end"><span>Dec 28 total</span><p>The seven unaffected feeds delivered 1,917 records. Phoenix was isolated, and Chandler reported its failure explicitly.</p></div>
+</div>
+</div></section>
+
+<section id="incident"><div class="wrap">
+  <div class="shead"><div class="no">02 / incident</div><div><h2>December 28: Phoenix returns 0.</h2><p>Problem, decision and result, from the run records.</p></div></div>
+  <div class="body">
+    <div class="story">
+      <div class="txt"><h3><span>1.</span>Problem</h3>
+        <p>On the Dec 28 pull, the Phoenix feed returned zero records, after 689 and 689 on the two nights before. The counts are the whole evidence, and they are stated without a cause: the files prove the zero and the recovery, not the reason.</p>
+        <p>The other seven live feeds still delivered 1,917 permits that night.</p></div>
+      <div class="panel"><div class="ph"><span>phoenix · permits per nightly pull</span><span>Dec 26 – 29</span></div>
+        <div class="bars"><i style="height:86px"></i><i style="height:86px"></i><i class="z" style="height:3px"></i><i style="height:90px"></i></div>
+        <div class="trend"><div><div class="n">689</div><div class="l">Dec 26</div></div><div><div class="n">689</div><div class="l">Dec 27</div></div><div class="z"><div class="n">0</div><div class="l">Dec 28</div></div><div><div class="n">723</div><div class="l">Dec 29</div></div></div>
+      </div>
+    </div>
+    <div class="story flip">
+      <div class="txt"><h3><span>2.</span>Decision</h3>
+        <p>Treat a feed's silence as a defect to surface, never a zero to ship quietly. Per-feed isolation contained the failure, the zero stayed visible in the data, and the morning summary reported it as a Phoenix feed outage.</p>
+        <p>The send gate held every Phoenix digest. No stale records were substituted to make the night look normal.</p></div>
+      <div class="term"><div class="th"><span>decision record</span><span>Dec 28</span></div>
+<pre class="decision"><span class="decision-row"><span>phoenix permits=0</span><span><span class="e">OUTAGE</span></span></span><span class="decision-row"><span>isolate phoenix</span><span>other feeds unaffected</span></span><span class="decision-row"><span>report</span><span>morning summary: outage</span></span><span class="decision-row"><span>gate</span><span><span class="w">hold phoenix digests</span></span></span><span class="decision-row"><span>substitute stale rows</span><span><span class="o">not done</span></span></span></pre></div>
+    </div>
+    <div class="story">
+      <div class="txt"><h3><span>3.</span>Result</h3>
+        <p>No empty digest was mailed. The next night Phoenix returned 723 permits, 2,657 permits were pulled across the feeds, and 13 of 13 digests were sent with zero errors.</p>
+        <p>The rule that came out of it: read a layer's real field list before writing the query, and treat a feed's newest record date, not its portal page, as the truth about whether it is alive.</p></div>
+      <figure class="live-figure"><a class="shot live-shot" href="https://leadcentralaz.com/dashboard/dashboard.html" target="_blank" rel="noopener noreferrer" aria-label="Open live system: markets dashboard (opens in a new tab)"><img src="assets/dashboard-live.png" alt="Lead Central markets dashboard showing feeds reporting and digests sent"></a><figcaption class="live-caption"><span>markets dashboard · leadcentralaz.com</span><a class="live-cue" href="https://leadcentralaz.com/dashboard/dashboard.html" target="_blank" rel="noopener noreferrer">Open live system <span aria-hidden="true">↗</span></a></figcaption></figure>
+    </div>
+  <div class="section-end"><span>Dec 29 recovery</span><p>Phoenix returned 723 permits, and all 13 digests were sent with zero errors.</p></div>
+</div>
+</div></section>
+
+<section id="product"><div class="wrap">
+  <div class="shead product-head"><div class="no">03 / product</div><div><h2>The client-facing product.</h2><p>A contractor workspace, sample leads, and a CRM with product catalog and official invoicing by <span style="white-space:nowrap">ACH or wire.</span></p></div><img class="lc lc-product" src="assets/lead-central-logo-v2.png" alt="Lead Central" width="1430" height="380"></div>
+  <div class="body">
+    <div class="gal">
+      <figure class="live-figure"><a class="shot live-shot" href="https://leadcentralaz.com/crm/" target="_blank" rel="noopener noreferrer" aria-label="Open live system: client workspace (opens in a new tab)"><img src="assets/crm-masked.png" alt="Client workspace leads table with masked addresses"></a><figcaption class="live-caption"><span>client workspace · 70 leads, 3 markets</span><a class="live-cue" href="https://leadcentralaz.com/crm/" target="_blank" rel="noopener noreferrer">Open live system <span aria-hidden="true">↗</span></a></figcaption></figure>
+      <figure class="live-figure"><a class="shot live-shot" href="https://leadcentralaz.com/demo/#sample" target="_blank" rel="noopener noreferrer" aria-label="Open live system: sample leads (opens in a new tab)"><img src="assets/sample-masked.png" alt="Sample leads page with masked addresses"></a><figcaption class="live-caption"><span>sample leads · subscriber view</span><a class="live-cue" href="https://leadcentralaz.com/demo/#sample" target="_blank" rel="noopener noreferrer">Open live system <span aria-hidden="true">↗</span></a></figcaption></figure>
+      <figure class="live-figure digest-figure"><a class="shot live-shot" href="https://leadcentralaz.com/demo/" target="_blank" rel="noopener noreferrer" aria-label="Open live system: morning digest (opens in a new tab)"><img src="assets/digest-card.png" alt="Morning permit leads card with masked addresses" style="width:100%"></a><figcaption class="live-caption"><span>morning permit leads · masked</span><a class="live-cue" href="https://leadcentralaz.com/demo/" target="_blank" rel="noopener noreferrer">Open live system <span aria-hidden="true">↗</span></a></figcaption></figure>
+    <div class="product-note"><div class="i">daily use</div><h3>From morning digest to a working lead list.</h3><p>Contractors filter by trade, market, area and date, open a lead, save it, track its status and export to CSV. Addresses and permit numbers are masked on public pages. Pricing was set from a market comparison. Lead Central is pre-revenue, with 13 contractors on free sample sends.</p><div class="product-links"><a href="https://leadcentralaz.com/crm/" target="_blank" rel="noopener noreferrer">Client workspace ↗</a><a href="https://leadcentralaz.com/demo/" target="_blank" rel="noopener noreferrer">Sample leads ↗</a><a href="https://leadcentralaz.com/dashboard/dashboard.html" target="_blank" rel="noopener noreferrer">Markets dashboard ↗</a></div></div></div>
+  <div class="section-end"><span>public access</span><p>Select any product image to open the corresponding live Lead Central page in a new tab.</p></div>
+</div>
+</div></section>
+
+<section id="expansion"><div class="wrap">
+  <div class="shead"><div class="no">04 / expansion</div><div><h2>New cities are new adapters.</h2><p>Because the architecture is source-agnostic, a new market reuses the same schema, tagging, renderer and transport.</p></div></div>
+  <div class="body">
+    <div class="exp">
+      <div><div class="n">37,794</div><div class="l">Hartford, CT records in the live feed</div></div>
+      <div><div class="n">1,628</div><div class="l">New York City permits issued in 7 days</div></div>
+      <div><div class="n">4/4</div><div class="l">NYC adapter tests passed against the live Socrata feed</div></div>
+      <div><div class="n">15</div><div class="l">states verified lead-grade in the national scan; 8 no feed, 8 not lead-grade</div></div>
+    </div>
+  <div class="section-end"><span>what carries over</span><p>A new city needs its own adapter. The shared schema, trade tagging, digest renderer and delivery process stay the same.</p></div>
+</div>
+</div></section>
+
+<section id="skills"><div class="wrap">
+  <div class="shead"><div class="no">05 / role</div><div><h2>Forward Deployed Engineering skills shown.</h2><p>How customer requirements became a system that runs, detects failures, and delivers leads every morning.</p></div></div>
+  <div class="body">
+    <table class="skills">
+      <tr><td>discovery</td><td>Traced the contractor's timing problem to public permit records scattered across city systems.</td></tr>
+      <tr><td>scoping</td><td>Turned trust requirements (R1–R6) into pipeline rules, including proof over claims.</td></tr>
+      <tr><td>integration</td><td>Nine per-source adapters across Socrata and ArcGIS into one 14&#8209;field schema.</td></tr>
+      <tr><td>reliability</td><td>Per-feed isolation, logging and a send gate, exercised on Dec 28.</td></tr>
+      <tr><td>deployment</td><td>Custom domains on GitHub Pages; 13/13 digests sent three days running.</td></tr>
+      <tr><td>customer product</td><td>Client workspace, sample leads and markets dashboard.</td></tr>
+      <tr><td>commercialization</td><td>CRM, product catalog, invoicing by ACH or wire, market-based pricing.</td></tr>
+    </table>
+  <div class="section-end"><span>my role</span><p>I founded Lead Central and architected, directed and operate the system with AI&#8209;assisted development.</p></div>
+</div>
+</div></section>
+
+
+<section id="stack"><div class="wrap">
+  <div class="shead"><div class="no">06 / stack</div><div><h2>Stack &amp; build process.</h2><p>How Lead Central was built, step by step, and the tools behind each step. Architected, directed and operated with AI&#8209;assisted development.</p></div></div>
+  <div class="body">
+    <div class="two">
+      <table class="src">
+        <tr><th>layer</th><th>verified stack</th></tr>
+        <tr><td>nightly AZ pipeline</td><td>Python · scheduled jobs 05:30 / 07:00</td></tr>
+        <tr><td>city data APIs</td><td>Socrata SODA (SoQL) · ArcGIS REST</td></tr>
+        <tr><td>delivery</td><td>Resend · provider message IDs</td></tr>
+        <tr><td>logs</td><td>run-log.csv · send-log.csv</td></tr>
+        <tr><td>lead data build</td><td>Python · make_leads.py · pages.py</td></tr>
+        <tr><td>workspace &amp; pages</td><td>HTML · CSS · JavaScript (crm.js)</td></tr>
+        <tr><td>forms</td><td>Web3Forms · Supabase Edge Function submit-lead</td></tr>
+        <tr><td>CRM &amp; invoicing</td><td>GoHighLevel</td></tr>
+        <tr><td>hosting</td><td>GitHub Pages + custom domains · Vercel previews</td></tr>
+      </table>
+      <div>
+        <div class="term"><div class="th"><span>soc_latest.py</span><span>SoQL · excerpt</span></div>
+<pre class="code-excerpt">q = {'$select': <wbr>f'max({df}) as mx, count(*) as n',
+     '$limit': '1'}
+r = get(f'https://<wbr>{dom}/resource/<wbr>{i}.json?'
+        + urllib.parse.<wbr>urlencode(q))</pre></div>
+        <div class="term" style="margin-top:16px"><div class="th"><span>gate rule</span><span>from the case record</span></div>
+<pre>render log for date D
+  error rows &gt; 0  →  <span class="e">07:00 send blocked</span>
+  log clean       →  <span class="o">send authorized</span></pre></div>
+        <div class="note">The gate rule is restated from the engineering case record; the pipeline source files are not in this workspace.</div>
+      </div>
+    </div>
+    <div class="build"><div><span class="i">01</span><span class="k">Discovery</span><span class="v">Started from the contractor's problem: jobs are heard about too late, while permit data is public but scattered.</span><span class="tool">Contractor workflow, city portals</span></div>
+<div><span class="i">02</span><span class="k">Source research</span><span class="v">Verified each feed before building on it. Verification caught a retired Mesa dataset and wrong field names for Tucson and Gilbert.</span><span class="tool">Python · ArcGIS REST search · Socrata SODA</span></div>
+<div><span class="i">03</span><span class="k">Adapters</span><span class="v">One adapter per source across Socrata and ArcGIS. Chandler has no public API, so its adapter fails loudly by design.</span><span class="tool">Python · ArcGIS REST · Socrata</span></div>
+<div><span class="i">04</span><span class="k">Schema</span><span class="v">Every adapter lands in one 14&#8209;field schema, with the permit number as the record's identity.</span><span class="tool">Python</span></div>
+<div><span class="i">05</span><span class="k">Pipeline</span><span class="v">Six stages, Ingest to Monitor, scheduled nightly: pull and render at 05:30.</span><span class="tool">Python · scheduled jobs</span></div>
+<div><span class="i">06</span><span class="k">Gate</span><span class="v">The send reads the render log first. Any error row for that date blocks the send.</span><span class="tool">run-log.csv</span></div>
+<div><span class="i">07</span><span class="k">Delivery</span><span class="v">07:00 send through Resend, every send logged with its provider message ID.</span><span class="tool">Python · Resend</span></div>
+<div><span class="i">08</span><span class="k">Workspace</span><span class="v">Client workspace, sample leads and markets dashboard in HTML, CSS and JavaScript, with lead data built in Python.</span><span class="tool">HTML · CSS · JavaScript · Python</span></div>
+<div><span class="i">09</span><span class="k">CRM and invoicing</span><span class="v">Site forms deliver through Web3Forms and store through a Supabase Edge Function. GoHighLevel runs the CRM, product catalog and invoicing.</span><span class="tool">Web3Forms · Supabase · GoHighLevel</span></div>
+<div><span class="i">10</span><span class="k">Expansion</span><span class="v">National feed scan, Hartford on the same schema, and an NYC adapter tested 4 of 4 against the live Socrata feed.</span><span class="tool">Python · GitHub Pages · Vercel previews</span></div></div>
+  <div class="section-end"><span>summary</span><p>The same process connects discovery, data checks, daily delivery and expansion into new markets.</p></div>
+</div>
+</div></section>
+<div class="close" id="status"><div class="wrap">
+<div class="shead"><div class="no">07 / status</div><div><h2>Live, pre-revenue, and running every night.</h2></div></div>
+<div class="body close-layout">
+ <div><p>Lead Central is in production, with 13 contractors on free sample sends. Built and operated with AI&#8209;assisted development: I architected, directed and operate it.</p></div>
+ <div class="links">
+  <a href="https://www.linkedin.com/in/emmanuel-nanadoum-7971b7a8">→ LinkedIn</a>
+  <a href="https://leadcentralaz.com/">→ leadcentralaz.com</a>
+  <a href="Emmanuel-Nanadoum-Lead-Central-Case-Study.pdf">→ PDF version</a>
+ </div>
+</div>
+</div></div>
+<footer class="foot"><div class="wrap">
+ <div class="footer-main">
+   <div class="footer-intro">
+     <img class="lc lc-foot" src="assets/lead-central-logo-v2-white.png" alt="Lead Central" width="1430" height="380">
+     <p class="footer-desc">Nightly building-permit leads for contractors.</p>
+     <div class="footer-author"><strong>Emmanuel Nanadoum</strong><span><span class="footer-role">Founder, Lead Central</span><span class="footer-role-sep"> · </span><span class="footer-role">Forward Deployed Engineering case study</span></span></div>
+   </div>
+   <nav class="footer-nav" aria-label="Footer">
+     <div><div class="footer-label">Explore</div>
+       <a href="https://leadcentralaz.com/">leadcentralaz.com&nbsp;↗</a>
+       <a href="https://leadcentralaz.com/crm/" target="_blank" rel="noopener noreferrer">Live demo system&nbsp;↗</a>
+       <a href="https://leadcentralaz.com/dashboard/dashboard.html" target="_blank" rel="noopener noreferrer">Markets dashboard&nbsp;↗</a>
+     </div>
+     <div><div class="footer-label">Connect</div>
+       <a href="Emmanuel-Nanadoum-Lead-Central-Case-Study.pdf">Case study PDF&nbsp;↗</a>
+       <a href="https://www.linkedin.com/company/lead-central-one/" target="_blank" rel="noopener noreferrer">Lead Central on LinkedIn&nbsp;↗</a>
+       <a href="https://www.linkedin.com/in/emmanuel-nanadoum-7971b7a8" target="_blank" rel="noopener noreferrer">Emmanuel on LinkedIn&nbsp;↗</a>
+     </div>
+   </nav>
+   <div class="footer-contact">
+     <div class="footer-label">Talk about Lead Central</div>
+     <p>See how the pipeline works and walk through the contractor workspace.</p>
+     <a class="footer-cta" href="https://leadcentralaz.com/index.html#interest" target="_blank" rel="noopener noreferrer">Request a walkthrough <span aria-hidden="true">↗</span></a>
+   </div>
+ </div>
+ <div class="footer-stack"><span>Stack</span><span class="stack-items"><span class="stack-item">Python&nbsp;·</span><span class="stack-item">Socrata&nbsp;·</span><span class="stack-item">ArcGIS&nbsp;·</span><span class="stack-item">HTML&nbsp;·</span><span class="stack-item">CSS&nbsp;·</span><span class="stack-item">JavaScript&nbsp;·</span><span class="stack-item">Supabase&nbsp;·</span><span class="stack-item">Resend&nbsp;·</span><span class="stack-item">GoHighLevel&nbsp;·</span><span class="stack-item">GitHub Pages&nbsp;·</span><span class="stack-item">Vercel</span></span></div>
+ <div class="footer-bottom"><span>© 2026 Emmanuel Nanadoum.</span><a href="#top">Back to top&nbsp;↑</a></div>
+</div></footer>
+<script>
+(function(){
+ function alignProduct(){
+  const panel=document.querySelector('.product-note');
+  const shot=document.querySelector('.digest-figure .shot');
+  const print=window.matchMedia('print').matches;
+  if(!panel||!shot)return;
+  panel.style.marginBottom='0';
+  if(window.innerWidth>900||print){
+   const digest=document.querySelector('.digest-figure');
+   const cap=digest.querySelector('figcaption');
+   panel.style.alignSelf='stretch';
+   panel.style.marginBottom=(digest.getBoundingClientRect().bottom-shot.getBoundingClientRect().bottom)+'px';
+  }else{
+   panel.style.alignSelf='';
+  }
+ }
+ window.addEventListener('load',alignProduct);
+ window.addEventListener('resize',alignProduct);
+ window.addEventListener('beforeprint',alignProduct);
+ alignProduct();
+})();
+</script>
+</body>
+</html>
