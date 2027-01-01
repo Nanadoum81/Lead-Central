@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261231-v2">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261231-v2">
 <link rel="manifest" href="/site.webmanifest?v=20261231-v2">
-<meta name="description" content="Lead Central: a nightly permit-lead pipeline architected, directed and operated by Emmanuel Nanadoum with AI-assisted development.">
+<meta name="description" content="Lead Central: a national nightly permit-lead pipeline live in 27 markets across 16 states, architected, directed and operated by Emmanuel Nanadoum with AI-assisted development.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lead Central">
 <meta property="og:title" content="Lead Central: a nightly permit-lead pipeline, logged end to end.">
-<meta property="og:description" content="Forward Deployed Engineering case study by Emmanuel Nanadoum, Founder, Lead Central.">
+<meta property="og:description" content="Forward Deployed Engineering case study by Emmanuel Nanadoum, Founder, Lead Central: a national permit-lead pipeline live in 27 markets across 16 states.">
 <meta property="og:url" content="https://leadcentralaz.com/case-study/">
 <meta property="og:image" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
 <meta property="og:image:secure_url" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Lead Central engineering log by Emmanuel Nanadoum">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lead Central: a nightly permit-lead pipeline, logged end to end.">
-<meta name="twitter:description" content="Forward Deployed Engineering case study by Emmanuel Nanadoum, Founder, Lead Central.">
+<meta name="twitter:description" content="Forward Deployed Engineering case study by Emmanuel Nanadoum, Founder, Lead Central: a national permit-lead pipeline live in 27 markets across 16 states.">
 <meta name="twitter:image" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
 <meta name="twitter:image:alt" content="Lead Central engineering log by Emmanuel Nanadoum">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -708,7 +708,7 @@ h1{max-width:1100px}
 <div class="wrap hero">
   <div class="kicker hero-byline"><img class="lc lc-hero" src="/assets/brand/lead-central-logo-v2.png?v=20261231-v2" alt="Lead Central" width="1430" height="380"><span><span class="nw">Emmanuel Nanadoum</span><span class="sep"> · </span><span class="nw">Founder, Lead Central</span><span class="sep"> · </span><span class="nw">Forward Deployed Engineering case study</span></span></div>
   <h1>Lead Central: a nightly <span class="nw">permit&#8209;lead</span> pipeline,<br class="desktop-break"> logged end to end.</h1>
-  <p class="sub">I founded Lead Central, and I <b>architected, directed and operate</b> the production system behind it with AI&#8209;assisted development. This log walks through how it ingests nine city feeds, what happened when Phoenix returned zero, and how it became a product for contractors.</p>
+  <p class="sub">I founded Lead Central, and I <b>architected, directed and operate</b> the production system behind it with AI&#8209;assisted development. Lead Central is live in 27 markets across 16 states, delivering permit leads to contractors across the U.S. This log explains the national system, the engineering decisions behind it, and how one city's outage was contained.</p>
 
   <div class="hero-grid">
     <div>
@@ -719,7 +719,7 @@ h1{max-width:1100px}
       <div class="note">Reconstructed from run records. Dates and counts only; the records do not carry per-event clock times.</div>
     </div>
     <div class="diagram">
-      <div class="dh"><span>pipeline · nightly</span><span>05:30 render → 07:00 send</span></div>
+      <div class="dh"><span>initial pipeline · nightly</span><span>05:30 render → 07:00 send</span></div>
       <svg viewBox="0 0 560 330" fill="none" stroke="#111" stroke-width="1" font-family="IBM Plex Mono, monospace" font-size="11">
         <g stroke="#777">
           <path d="M132 30 C170 30 168 150 206 150"/><path d="M132 60 C170 60 168 150 206 150"/><path d="M132 90 C170 90 168 150 206 150"/><path d="M132 120 C170 120 168 150 206 150"/><path d="M132 150 L206 150"/><path d="M132 180 C170 180 168 150 206 150"/><path d="M132 210 C170 210 168 150 206 150"/><path d="M132 240 C170 240 168 150 206 150"/><path d="M132 280 C174 280 174 160 206 158" stroke-dasharray="3 3" stroke="#B3261E"/>
@@ -781,14 +781,14 @@ h1{max-width:1100px}
  </div>
 </div>
 
-      <div class="df">Every stage logged · Chandler fails loudly · delivery verified</div>
+      <div class="df">Initial deployment · Every stage logged · delivery verified</div>
     </div>
   </div>
 
   <div class="facts">
-    <div><div class="n">9</div><div class="l">source adapters, 8 live feeds + Chandler</div></div>
+    <div><div class="n" data-national="total">14,296</div><div class="l">permit leads across the U.S.</div></div>
     <div><div class="n">14</div><div class="l">fields in the shared schema</div></div>
-    <div><div class="n">13/13</div><div class="l">digests sent Dec 29, 30 and 31</div></div>
+    <div><div class="n" data-national="markets">27</div><div class="l">live markets nationwide</div></div>
     <div><div class="n">0</div><div class="l">empty digests mailed in the Dec 28 outage</div></div>
   </div>
 </div>
@@ -816,7 +816,7 @@ h1{max-width:1100px}
 </div></section>
 
 <section id="system"><div class="wrap">
-  <div class="shead"><div class="no">01 / system</div><div><h2>Nine adapters into one <span class="nw">14&#8209;field</span> schema.</h2><p>Downstream stages never need to know a city's native format.</p></div></div>
+  <div class="shead"><div class="no">01 / system</div><div><h2>City adapters into one <span class="nw">14&#8209;field</span> schema.</h2><p>The initial Arizona deployment established the shared pipeline now used across 27 markets in 16 states. Downstream stages never need to know a city's native format.</p></div></div>
   <div class="body">
     <div class="stages">
       <div><div class="i">05:30</div><div class="s">Ingest</div><div class="d">One adapter per municipal source.</div></div>
@@ -884,7 +884,7 @@ h1{max-width:1100px}
   <div class="shead product-head"><div class="no">03 / product</div><div><h2>The client-facing product.</h2><p>A contractor workspace, sample leads, and a CRM with product catalog and official invoicing by <span style="white-space:nowrap">ACH or wire.</span></p></div><img class="lc lc-product" src="/assets/brand/lead-central-logo-v2.png?v=20261231-v2" alt="Lead Central" width="1430" height="380"></div>
   <div class="body">
     <div class="gal">
-      <figure class="live-figure"><a class="shot live-shot" href="https://leadcentralaz.com/demo/workspace/" target="_blank" rel="noopener noreferrer" aria-label="Open live system: client workspace (opens in a new tab)"><img src="assets/crm-masked.png" alt="Client workspace leads table with masked addresses"></a><figcaption class="live-caption"><span>client workspace · 70 leads, 3 markets</span><a class="live-cue" href="https://leadcentralaz.com/demo/workspace/" target="_blank" rel="noopener noreferrer">Open live system <span aria-hidden="true">↗</span></a></figcaption></figure>
+      <figure class="live-figure"><a class="shot live-shot" href="https://leadcentralaz.com/demo/workspace/" target="_blank" rel="noopener noreferrer" aria-label="Open live system: client workspace (opens in a new tab)"><img src="assets/crm-masked.png" alt="Client workspace leads table with masked addresses"></a><figcaption class="live-caption"><span>client workspace · 70 masked sample leads</span><a class="live-cue" href="https://leadcentralaz.com/demo/workspace/" target="_blank" rel="noopener noreferrer">Open live system <span aria-hidden="true">↗</span></a></figcaption></figure>
       <figure class="live-figure"><a class="shot live-shot" href="https://leadcentralaz.com/demo/#sample" target="_blank" rel="noopener noreferrer" aria-label="Open live system: sample leads (opens in a new tab)"><img src="assets/sample-masked.png" alt="Sample leads page with masked addresses"></a><figcaption class="live-caption"><span>sample leads · subscriber view</span><a class="live-cue" href="https://leadcentralaz.com/demo/#sample" target="_blank" rel="noopener noreferrer">Open live system <span aria-hidden="true">↗</span></a></figcaption></figure>
       <figure class="live-figure digest-figure"><a class="shot live-shot" href="https://leadcentralaz.com/demo/" target="_blank" rel="noopener noreferrer" aria-label="Open live system: morning digest (opens in a new tab)"><img src="assets/digest-card.png" alt="Morning permit leads card with masked addresses" style="width:100%"></a><figcaption class="live-caption"><span>morning permit leads · masked</span><a class="live-cue" href="https://leadcentralaz.com/demo/" target="_blank" rel="noopener noreferrer">Open live system <span aria-hidden="true">↗</span></a></figcaption></figure>
     <div class="product-note"><div class="i">daily use</div><h3>From morning digest to a working lead list.</h3><p>Contractors filter by trade, market, area and date, open a lead, save it, track its status and export to CSV. Addresses and permit numbers are masked on public pages. Pricing was set from a market comparison.</p><div class="product-links"><a href="https://leadcentralaz.com/demo/workspace/" target="_blank" rel="noopener noreferrer">Client workspace ↗</a><a href="https://leadcentralaz.com/demo/" target="_blank" rel="noopener noreferrer">Sample leads ↗</a><a href="https://leadcentralaz.com/dashboard/dashboard.html" target="_blank" rel="noopener noreferrer">Markets dashboard ↗</a></div></div></div>
@@ -893,13 +893,13 @@ h1{max-width:1100px}
 </div></section>
 
 <section id="expansion"><div class="wrap">
-  <div class="shead"><div class="no">04 / expansion</div><div><h2>New cities are new adapters.</h2><p>Because the architecture is source-agnostic, a new market reuses the same schema, tagging, renderer and transport. Lead Central is now live in 27 markets across 16 states. The figures below are examples from earlier runs and scans.</p></div></div>
+  <div class="shead"><div class="no">04 / expansion</div><div><h2>New cities are new adapters.</h2><p>Because the architecture is source-agnostic, a new market reuses the same schema, tagging, renderer and transport. Lead Central is now live in 27 markets across 16 states. The figures below cover the national system today.</p></div></div>
   <div class="body">
     <div class="exp">
-      <div><div class="n">37,794</div><div class="l">Hartford, CT records in the live feed</div></div>
-      <div><div class="n">1,628</div><div class="l">New York City permits issued in 7 days</div></div>
-      <div><div class="n">4/4</div><div class="l">NYC adapter tests passed against the live Socrata feed</div></div>
-      <div><div class="n">15</div><div class="l">states verified lead-grade in the national scan; 8 no feed, 8 not lead-grade</div></div>
+      <div><div class="n" data-national="total">14,296</div><div class="l">Permit leads across the U.S.</div></div>
+      <div><div class="n" data-national="markets">27</div><div class="l">Live markets nationwide</div></div>
+      <div><div class="n" data-national="states">16</div><div class="l">Live states</div></div>
+      <div><div class="n" data-national="d7">4,227</div><div class="l">Permit leads issued in the last 7 days</div></div>
     </div>
   <div class="section-end"><span>what carries over</span><p>A new city needs its own adapter. The shared schema, trade tagging, digest renderer and delivery process stay the same.</p></div>
 </div>
@@ -960,14 +960,14 @@ r = get(f'https://<wbr>{dom}/resource/<wbr>{i}.json?'
 <div><span class="i">07</span><span class="k">Delivery</span><span class="v">07:00 send through Resend, every send logged with its provider message ID.</span><span class="tool">Python · Resend</span></div>
 <div><span class="i">08</span><span class="k">Workspace</span><span class="v">Client workspace, sample leads and markets dashboard in HTML, CSS and JavaScript, with lead data built in Python.</span><span class="tool">HTML · CSS · JavaScript · Python</span></div>
 <div><span class="i">09</span><span class="k">CRM and invoicing</span><span class="v">Site forms deliver through Web3Forms and store through a Supabase Edge Function. GoHighLevel runs the CRM, product catalog and invoicing.</span><span class="tool">Web3Forms · Supabase · GoHighLevel</span></div>
-<div><span class="i">10</span><span class="k">Expansion</span><span class="v">National feed scan, Hartford on the same schema, and an NYC adapter tested 4 of 4 against the live Socrata feed.</span><span class="tool">Python · GitHub Pages · Vercel previews</span></div></div>
+<div><span class="i">10</span><span class="k">Expansion</span><span class="v">National feed scan and expansion to 27 markets across 16 states, all using the same schema.</span><span class="tool">Python · GitHub Pages · Vercel previews</span></div></div>
   <div class="section-end"><span>summary</span><p>The same process connects discovery, data checks, daily delivery and expansion into new markets.</p></div>
 </div>
 </div></section>
 <div class="close" id="status"><div class="wrap">
 <div class="shead"><div class="no">07 / status</div><div><h2>Live and running every night.</h2></div></div>
 <div class="body close-layout">
- <div><p>Lead Central is in production. Built and operated with AI&#8209;assisted development: I architected, directed and operate it.</p></div>
+ <div><p>Lead Central is live in 27 markets across 16 states, in production for contractors across the U.S. Built and operated with AI&#8209;assisted development: I architected, directed and operate it.</p></div>
  <div class="links">
   <a href="https://www.linkedin.com/in/emmanuel-nanadoum-7971b7a8">→ LinkedIn</a>
   <a href="https://leadcentralaz.com/">→ leadcentralaz.com</a>
@@ -980,7 +980,7 @@ r = get(f'https://<wbr>{dom}/resource/<wbr>{i}.json?'
     <div class="lcx-grid">
       <div class="lcx-brand">
         <a href="/" aria-label="Lead Central home"><img src="/assets/brand/lead-central-logo-v2-white.png?v=20261231-v2" alt="Lead Central" width="1430" height="380"></a>
-        <p>Permit leads for contractors across the U.S. Public permit records, tagged by trade and territory, delivered every morning.</p>
+        <p>Permit leads for contractors across the U.S., live in 27 markets across 16 states. Public permit records, tagged by trade and territory, delivered every morning.</p>
         <div class="lcx-social" aria-label="Lead Central social media"><a href="https://www.linkedin.com/company/lead-central-one/" target="_blank" rel="noopener noreferrer" aria-label="Lead Central on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5V17M7.5 7.2v.1M11.5 17v-6.5M11.5 13c0-3.3 5-3.3 5 0v4"/></svg><span>LinkedIn</span></a><a href="https://www.facebook.com/leadcentralaz" target="_blank" rel="noopener noreferrer" aria-label="Lead Central on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21v-8h3l.5-3.5H14V7.4c0-1 .4-1.7 1.8-1.7H18V2.6A20 20 0 0 0 15.2 2C12 2 10.5 4 10.5 7v2.5H7.5V13h3v8"/></svg><span>Facebook</span></a><a href="https://www.instagram.com/leadcentral.az/" target="_blank" rel="noopener noreferrer" aria-label="Lead Central on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span>Instagram</span></a></div>
       </div>
       <nav class="lcx-col" aria-label="Footer platform"><div class="lcx-title">Platform</div>
@@ -1029,6 +1029,7 @@ r = get(f'https://<wbr>{dom}/resource/<wbr>{i}.json?'
  alignProduct();
 })();
 </script>
-<script src="assets/motion.js?v=20261231-motion3" defer></script>
+<script src="assets/motion.js?v=20261231-national" defer></script>
+<script src="/assets/national-stats.js?v=20261231-national" data-anon-key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2cnpyb2xjaG15Y21rcndqY2prIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NDM1MTMsImV4cCI6MjExNDMxOTUxM30.BrXEqwcxSAEJL_feS0SwY8WAA-1PNkXHbBTXcH8oZr8" defer></script>
 </body>
 </html>

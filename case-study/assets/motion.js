@@ -248,6 +248,7 @@
  }
 
  $$('.facts .n,.exp .n').forEach((el,i)=>{
+   if(el.hasAttribute('data-national'))return;
    const index=Array.from(el.parentElement.parentElement.children).indexOf(el.parentElement);
    onView(el,simple(el,{delay:100+index*90,pulse:el.textContent.trim()==='0'}));
  });
@@ -308,7 +309,7 @@
    ['#system .section-end p',/1,917/],
    ['#incident h2',/0/],
    ['#incident .section-end p',/723|13/],
-   ['#product .live-caption',/70 leads|3 markets/],
+   ['#product .live-caption',/70 masked sample leads/],
    ['#status .close-layout p',/13/]
  ];
  // Animate story text sparingly; leave dates and paragraph prose unchanged for readability.

@@ -246,6 +246,8 @@
       setStatus('snap', 'Snapshot' + (when && !isNaN(when) ? ' from ' + when.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''));
     }
     root.setAttribute('data-source', kind);
+    window.lcMapData = { payload: payload, kind: kind };
+    document.dispatchEvent(new CustomEvent('lc-map-data', { detail: window.lcMapData }));
   }
 
   function getJSON(url, opts) {
@@ -257,6 +259,7 @@
   }
 
   var pathsReady = getJSON(PATHS).then(function (p) { shapes = p; });
+  pathsReady.catch(function () { setTimeout(function () { document.dispatchEvent(new CustomEvent('lc-map-error')); }, 0); });
   var snap = null;
   pathsReady.then(function () { return getJSON(SNAPSHOT); }).then(function (s) {
     snap = s;

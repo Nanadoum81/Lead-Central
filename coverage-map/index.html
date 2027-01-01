@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lead Central — National Coverage Map</title>
-<meta name="description" content="Verified public building permit feeds across the U.S., showing live markets and ranked build order.">
+<meta name="description" content="Lead Central national coverage map: live permit feeds in 27 markets across 16 states, with verified datasets and ranked build order.">
 <link rel="icon" href="/favicon.ico?v=20261231-v2" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261231-v2">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261231-v2">
 <link rel="manifest" href="/site.webmanifest?v=20261231-v2">
 <meta property="og:title" content="Lead Central — National Coverage Map">
-<meta property="og:description" content="Verified public building permit feeds across the U.S., showing live markets and ranked build order.">
+<meta property="og:description" content="Lead Central national coverage map: live permit feeds in 27 markets across 16 states, with verified datasets and ranked build order.">
 <meta property="og:image" content="https://leadcentralaz.com/assets/lead-central-og-v2.png">
 <link rel="stylesheet" href="../crm/site.css">
 <link rel="stylesheet" href="/assets/markets-live-map.css?v=a23d9e1f89">
@@ -71,12 +71,13 @@
 
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow">National expansion · Verified public feeds</span>
+    <span class="eyebrow">Live in 27 markets across 16 states</span>
     <h1>Lead Central <em>Coverage Map</em></h1>
-    <p class="lead">Live permit feeds run nightly. Every state below shows its verified dataset, cadence, and build-order rank — tap any state tile for full details.</p>
+    <p class="lead">Lead Central collects public building permits every night across the U.S. Every state below shows its verified dataset, cadence, and coverage status — tap any state tile for full details.</p>
     <div class="cov-chips">
-      <span class="cov-chip"><b>27</b> live markets in <b>16</b> states</span>
-      <span class="cov-chip"><b>NYC</b> 1,628 permits verified (7 days)</span>
+      <span class="cov-chip"><b data-national="markets">27</b> live markets in <b data-national="states">16</b> states</span>
+      <span class="cov-chip"><b data-national="total">14,296</b> permit leads nationwide</span>
+      <span class="cov-chip"><b data-national="d7">4,227</b> issued in the last 7 days</span>
       <span class="cov-chip"><b>15</b> feeds ranked in build order</span>
       <span class="cov-chip"><b>0</b> feeds requiring an API key</span>
     </div>
@@ -112,7 +113,7 @@
     <div class="lcx-grid">
       <div class="lcx-brand">
         <a href="/" aria-label="Lead Central home"><img src="/assets/brand/lead-central-logo-v2-white.png?v=20261231-v2" alt="Lead Central" width="1430" height="380"></a>
-        <p>Permit leads for contractors across the U.S. Public permit records, tagged by trade and territory, delivered every morning.</p>
+        <p>Permit leads for contractors across the U.S., live in 27 markets across 16 states. Public permit records, tagged by trade and territory, delivered every morning.</p>
         <div class="lcx-social" aria-label="Lead Central social media"><a href="https://www.linkedin.com/company/lead-central-one/" target="_blank" rel="noopener noreferrer" aria-label="Lead Central on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5V17M7.5 7.2v.1M11.5 17v-6.5M11.5 13c0-3.3 5-3.3 5 0v4"/></svg><span>LinkedIn</span></a><a href="https://www.facebook.com/leadcentralaz" target="_blank" rel="noopener noreferrer" aria-label="Lead Central on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21v-8h3l.5-3.5H14V7.4c0-1 .4-1.7 1.8-1.7H18V2.6A20 20 0 0 0 15.2 2C12 2 10.5 4 10.5 7v2.5H7.5V13h3v8"/></svg><span>Facebook</span></a><a href="https://www.instagram.com/leadcentral.az/" target="_blank" rel="noopener noreferrer" aria-label="Lead Central on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span>Instagram</span></a></div>
       </div>
       <nav class="lcx-col" aria-label="Footer platform"><div class="lcx-title">Platform</div>
@@ -139,7 +140,7 @@
   </div>
 </footer>
 <script src="../app.js"></script>
-<script src="/assets/markets-live-map.js?v=0a8d4a8aec" defer></script>
+<script src="/assets/markets-live-map.js?v=20261231-national" defer></script>
 <script>
 var DATA = {
 /* LIVE */
@@ -147,8 +148,8 @@ AZ:{n:"Arizona",s:"live",st:"Live — system running today",
   feed:"8 live city feeds: Phoenix, Maricopa County, Tucson, Gilbert, Mesa, Peoria, Tempe, Scottsdale",
   size:"2,657 permits pulled Dec 29, 2026", cad:"Nightly pull · morning digest",
   con:"Not published — the Arizona feeds do not publish contractor names",
-  conc:"Not in the Eastern Seaboard survey — Arizona is the original production market",
-  note:"The production home market. <b>13 subscribers</b> received their digest on Dec 29, 2026 — 13 of 13 sent, 0 errors, 42 leads delivered."},
+  conc:"One of 16 live states in Lead Central's national coverage",
+  note:"Historical activity: <b>13 subscribers</b> received their digest on Dec 29, 2026 — 13 of 13 sent, 0 errors, 42 leads delivered."},
 CT:{n:"Connecticut",s:"live",st:"Live — system running today",rank:"Hartford feed live in production",
   feed:"Hartford — Building Permits (ArcGIS FeatureServer, ex-Accela)",
   size:"37,794 records, 2020–present", cad:"Nightly",
@@ -348,10 +349,13 @@ Object.keys(POS).forEach(function(code){
   b.setAttribute("aria-label", (DATA[code]?DATA[code].n:NAMES[code]||code));
   b.style.gridColumn = (POS[code][0]+1) + " / span 1";
   b.style.gridRow = (POS[code][1]+1) + " / span 1";
-  b.addEventListener("click", function(){ show(code); });
+  b.addEventListener("click", function(){ panel.removeAttribute("data-national-default"); show(code); });
   grid.appendChild(b);
 });
-show("AZ");
+panel.setAttribute('data-national-default','1');
+panel.innerHTML='<h2>Lead Central across the U.S.</h2><p>Lead Central is live in 27 markets across 16 states, with 14,296 permit leads in the live database.</p><p class="note">Select a state tile to see its datasets, update cadence and coverage details.</p>';
+if(window.LCNational)window.LCNational.fill();
 </script>
+<script src="/assets/national-stats.js?v=20261231-national" defer></script>
 </body>
 </html>

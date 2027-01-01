@@ -298,34 +298,15 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (openId) closeLead(); closeMenu(); } });
 
   /* ---------- markets ---------- */
-  var MARKET_INFO = {
-    'Arizona': { st: 'Arizona', name: 'Permit Central Arizona', big: '2,657', label: 'permits pulled on Dec 29, 2026 across 8 city feeds', src: 'City permit feeds: Phoenix, Maricopa County, Tucson, Gilbert, Mesa, Peoria, Tempe, Scottsdale.',
-      bars: [['Phoenix', 723], ['Maricopa County', 570], ['Tucson', 378], ['Gilbert', 301], ['Mesa', 283], ['Peoria', 214], ['Tempe', 182], ['Scottsdale', 6]],
-      extra: '13 Arizona contractors receive the morning digest. 42 leads were delivered on Dec 29.' },
-    'Hartford, CT': { st: 'Connecticut', name: 'Hartford', big: '37,794', label: 'permit records in the live Hartford feed', src: 'City of Hartford permit records, published on the city\'s public ArcGIS feed.', bars: null,
-      extra: 'Same record format as every other market, so leads filter by trade the same way.' },
-    'New York City': { st: 'New York', name: 'New York City', big: '1,628', label: 'permits issued in 7 days', src: 'NYC Department of Buildings permit records.',
-      bars: [['Manhattan', 555], ['Brooklyn', 477], ['Queens', 335], ['Bronx', 196], ['Staten Island', 65]],
-      trades: [['Plumbing', 258], ['HVAC', 188], ['Roofing', 123], ['Solar', 46]], extra: '' }
-  };
   function barsHtml(bars) {
     var max = Math.max.apply(null, bars.map(function (b) { return b[1]; }));
     return '<div class="bars">' + bars.map(function (b) { return '<div class="bar"><span>' + esc(b[0]) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(b[1] / max * 100)) + '%"></i></span><span class="n">' + b[1].toLocaleString('en-US') + '</span></div>'; }).join('') + '</div>';
   }
+  var NATIONAL_FALLBACK = "<article class=\"market\"><div class=\"mh\"><div class=\"st\">Across the U.S.<\/div><h3>Leading states<\/h3><\/div><div class=\"mb\"><div class=\"big\">14,296<small>permit leads in the live database<\/small><\/div><div class=\"bars\"><div class=\"bar\"><span>Texas<\/span><span class=\"t\"><i style=\"width:100%\"><\/i><\/span><span class=\"n\">3,483<\/span><\/div><div class=\"bar\"><span>New York<\/span><span class=\"t\"><i style=\"width:78%\"><\/i><\/span><span class=\"n\">2,716<\/span><\/div><div class=\"bar\"><span>Ohio<\/span><span class=\"t\"><i style=\"width:49%\"><\/i><\/span><span class=\"n\">1,709<\/span><\/div><div class=\"bar\"><span>California<\/span><span class=\"t\"><i style=\"width:35%\"><\/i><\/span><span class=\"n\">1,205<\/span><\/div><div class=\"bar\"><span>Washington<\/span><span class=\"t\"><i style=\"width:28%\"><\/i><\/span><span class=\"n\">960<\/span><\/div><\/div><p class=\"src\">16 live states in total.<\/p><\/div><\/article><article class=\"market\"><div class=\"mh\"><div class=\"st\">City and county markets<\/div><h3>Leading markets<\/h3><\/div><div class=\"mb\"><div class=\"big\">27<small>live markets across the U.S.<\/small><\/div><div class=\"bars\"><div class=\"bar\"><span>New York City<\/span><span class=\"t\"><i style=\"width:100%\"><\/i><\/span><span class=\"n\">2,716<\/span><\/div><div class=\"bar\"><span>Dallas, TX<\/span><span class=\"t\"><i style=\"width:71%\"><\/i><\/span><span class=\"n\">1,941<\/span><\/div><div class=\"bar\"><span>Austin, TX<\/span><span class=\"t\"><i style=\"width:55%\"><\/i><\/span><span class=\"n\">1,485<\/span><\/div><div class=\"bar\"><span>Columbus, OH<\/span><span class=\"t\"><i style=\"width:43%\"><\/i><\/span><span class=\"n\">1,180<\/span><\/div><div class=\"bar\"><span>Minneapolis, MN<\/span><span class=\"t\"><i style=\"width:29%\"><\/i><\/span><span class=\"n\">793<\/span><\/div><\/div><p class=\"src\">Public city and county permit records, tagged by trade and territory.<\/p><\/div><\/article><article class=\"market\"><div class=\"mh\"><div class=\"st\">Matched to your work<\/div><h3>Leads by trade<\/h3><\/div><div class=\"mb\"><div class=\"big\">4,227<small>permit leads issued in the last 7 days<\/small><\/div><div class=\"bars\"><div class=\"bar\"><span>Plumbing<\/span><span class=\"t\"><i style=\"width:100%\"><\/i><\/span><span class=\"n\">2,878<\/span><\/div><div class=\"bar\"><span>HVAC<\/span><span class=\"t\"><i style=\"width:95%\"><\/i><\/span><span class=\"n\">2,745<\/span><\/div><div class=\"bar\"><span>Remodel<\/span><span class=\"t\"><i style=\"width:91%\"><\/i><\/span><span class=\"n\">2,615<\/span><\/div><div class=\"bar\"><span>Electrical<\/span><span class=\"t\"><i style=\"width:69%\"><\/i><\/span><span class=\"n\">1,981<\/span><\/div><div class=\"bar\"><span>General<\/span><span class=\"t\"><i style=\"width:45%\"><\/i><\/span><span class=\"n\">1,295<\/span><\/div><\/div><p class=\"src\">Every market uses the same record format.<\/p><\/div><\/article>";
   function renderMarkets() {
-    $('#main').innerHTML = '<div class="page-head"><div><p class="eyebrow">Coverage</p><h1>Markets</h1><p class="sub">Lead Central is live in 27 markets across 16 states. This preview shows sample leads from Arizona, Hartford CT and New York City.</p></div><div class="head-actions"><a class="btn primary" href="#leads">Browse leads</a></div></div>' +
-      '<div class="market-grid">' + MARKETS.map(function (m) {
-        var i = MARKET_INFO[m]; var n = LEADS.filter(function (l) { return l.market === m; }).length;
-        return '<article class="market"><div class="mh"><div class="st">' + esc(i.st) + '</div><h2>' + esc(i.name) + '</h2></div><div class="mb">' +
-          '<div class="big">' + i.big + '<small>' + esc(i.label) + '</small></div>' +
-          (i.bars ? barsHtml(i.bars) : '') +
-          (i.trades ? '<div class="lbl" style="font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase">By trade</div>' + barsHtml(i.trades) : '') +
-          (i.extra ? '<p class="note" style="margin:0">' + esc(i.extra) + '</p>' : '') +
-          '<p class="src">' + esc(i.src) + ' ' + n + ' sample leads from this market are in your lead file.</p>' +
-          '<button class="btn" type="button" data-market="' + esc(m) + '">Show ' + esc(m) + ' leads</button>' +
-          '</div></article>';
-      }).join('') + '</div>';
-    $$('[data-market]').forEach(function (b) { b.onclick = function () { ui.market = b.dataset.market; ui.area = ''; ui.trade = ''; ui.page = 1; location.hash = '#leads'; }; });
+    $('#main').innerHTML = '<div class="page-head"><div><p class="eyebrow">National coverage</p><h1>Markets</h1><p class="sub">Lead Central is live in <span data-national="markets">27</span> markets across <span data-national="states">16</span> states. Every market uses the same record format, so leads filter by trade the same way.</p></div><div class="head-actions"><a class="btn primary" href="#leads">Browse leads</a></div></div><div class="market-grid" data-national-cards="h2"></div>';
+    if (window.LCNational) window.LCNational.fill();
+    if (!$('[data-national-cards]').innerHTML) $('[data-national-cards]').innerHTML = NATIONAL_FALLBACK;
   }
 
   /* ---------- account ---------- */
@@ -340,7 +321,7 @@
       '<div class="k">Plan</div><div>Lead Feed · sample workspace</div>' +
       '<div class="k">Leads in file</div><div>' + LEADS.length + ' public permit records</div>' +
       '<div class="k">Saved &amp; worked</div><div>' + saved + '</div>' +
-      '<div class="k">Markets</div><div>' + MARKETS.join(', ') + '</div>' +
+      '<div class="k">Markets</div><div>27 markets across 16 states</div>' +
       '<div class="k">Delivery</div><div>Morning digest by email, plus this workspace and CSV export</div>' +
       '</div><a class="btn" href="#saved">Open saved leads</a></section>' +
       '</div>' +
