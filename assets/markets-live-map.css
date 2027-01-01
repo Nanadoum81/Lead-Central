@@ -1,5 +1,5 @@
 /* Lead Central — live markets map (aggregate counts only) */
-.lm-sec{scroll-margin-top:96px;background:linear-gradient(180deg,#FBF9F4 0%,#F4EFE3 100%)}
+.lm-sec{padding:56px 0 60px;scroll-margin-top:76px;isolation:isolate;background:linear-gradient(180deg,#FBF9F4 0%,#F4EFE3 100%)}
 .lm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:22px}
 .lm-head h2 em{font-style:normal;color:var(--gold-deep)}
 .lm-head p{max-width:62ch;color:var(--muted);margin:0}
@@ -52,7 +52,7 @@
 .lm-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .lm-mini div{background:#fff;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px}
 .lm-mini b{display:block;font-family:var(--serif);font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}
-.lm-mini span{font-size:11.5px;color:var(--muted)}
+.lm-mini span{font-size:11.5px;color:var(--muted);line-height:1.35}
 .lm-mk{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
 .lm-mk li{background:#fff;border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px}
 .lm-mk .r1{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--navy);font-size:14.5px}
@@ -69,6 +69,7 @@
   .lm-kpis{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:560px){
+  .lm-sec{padding:36px 0 40px;scroll-margin-top:64px}
   .lm-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
   .lm-kpis{grid-template-columns:repeat(2,1fr);gap:8px}
   .lm-kpi{padding:12px 14px}
