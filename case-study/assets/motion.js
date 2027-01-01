@@ -79,7 +79,7 @@
    el.style.setProperty('--motion-delay',Math.min(index,5)*90+'ms');
    const done=e=>{
      if(e&&e.target!==el)return;
-     if(e&&e.animationName&&e.animationName!=='lc-reveal')return;
+     if(e&&e.animationName&&e.animationName!=='lc-reveal'&&e.animationName!=='lc-chart-fade')return;
      el.classList.remove('motion-in','motion-pending');
      el.style.removeProperty('--motion-delay');
      el.removeEventListener('animationend',done);
@@ -321,37 +321,9 @@
    });
  });
 
- // December 28 incident: previous nights -> drop to zero -> recovery.
- const trend=$('#incident .trend');
- const bars=$$('#incident .bars i');
- if(trend){
-   const cells=$$('.n',trend);
-   const timeline=[
-     {from:0,delay:0,duration:750},
-     {from:0,delay:450,duration:750},
-     {from:689,drop:true,delay:1350,duration:950},
-     {from:0,delay:2450,duration:1150}
-   ];
-   bars.forEach(b=>b.classList.add('bar-wait'));
-   const sequence=cells.map((el,i)=>simple(el,Object.assign({},timeline[i],{
-     onStart(){
-       const b=bars[i];
-       if(b){
-         b.classList.remove('bar-wait');
-         b.classList.add('bar-grow');
-         if(i===2)b.style.animationDuration='.95s';
-         later(()=>{b.classList.remove('bar-grow');b.style.removeProperty('animation-duration');},1200);
-       }
-       if(i===2||i===3){
-         const parent=el.parentElement;
-         const cls=i===2?'drop-lit':'recover-lit';
-         parent.classList.add(cls);
-         later(()=>parent.classList.remove(cls),1200);
-       }
-     }
-   }))[0]);
-   watch($('#incident .story .panel'),()=>sequence.forEach(t=>t&&t.start()));
- }
+ // The December 26–29 Phoenix chart always displays its final values.
+ const chartPanel=$('#incident .trend')?.closest('.panel');
+ if(chartPanel)chartPanel.classList.add('static-chart');
 
  // Pipeline stages light up in order.
  function light(el,cls='step-lit'){
