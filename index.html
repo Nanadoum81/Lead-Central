@@ -18,8 +18,9 @@
 <link rel="canonical" href="https://leadcentralaz.com/">
 <meta property="og:url" content="https://leadcentralaz.com/">
 <link rel="stylesheet" href="/assets/lead-central-shared.css?v=20261231-links2">
-<link rel="stylesheet" href="assets/walkthrough/walkthrough.css?v=20261231">
+<link rel="stylesheet" href="assets/walkthrough/walkthrough.css?v=20261231-2">
 <link rel="stylesheet" href="/assets/lead-central-vibrant.css?v=20261231-v2">
+<link rel="stylesheet" href="/assets/lead-central-home-fixes.css?v=20261231-1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -81,13 +82,21 @@
       </div>
       <p>A quick tour of Lead Central, from your morning leads to the client workspace and pricing.</p>
     </div>
-    <video id="lc-walkthrough-video" controls playsinline preload="none" poster="assets/walkthrough/poster.webp" width="1920" height="1080" aria-label="Lead Central narrated walkthrough with captions" aria-describedby="lc-walkthrough-caption">
+    <video id="lc-walkthrough-video" controls playsinline preload="none" poster="assets/walkthrough/poster.webp?v=20261231-clean" width="1920" height="1080" aria-label="Lead Central narrated walkthrough with captions" aria-describedby="lc-walkthrough-caption">
       <source src="assets/walkthrough/walkthrough.mp4?v=20261231-revoiced" type="video/mp4">
       <track kind="captions" src="assets/walkthrough/walkthrough.vtt?v=20261231-revoiced" srclang="en" label="English">
       Your browser does not support this video. <a href="assets/walkthrough/walkthrough.mp4?v=20261231-revoiced">Download the walkthrough</a>.
     </video>
     <div class="lc-walkthrough-foot">
-      <p id="lc-walkthrough-caption">English captions included.</p>
+      <div class="lc-walkthrough-meta">
+        <button type="button" id="lc-walkthrough-toggle" class="lc-walkthrough-toggle" aria-controls="lc-walkthrough-video" hidden>
+          <svg class="lc-icon-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+          <svg class="lc-icon-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+          <span class="lc-toggle-label">Play walkthrough</span>
+        </button>
+        <p id="lc-walkthrough-caption">English captions included.</p>
+        <p id="lc-walkthrough-status" role="status" aria-live="polite"></p>
+      </div>
       <a href="subscribe.html">Get started <span aria-hidden="true">→</span></a>
     </div>
   </div>
@@ -184,7 +193,7 @@
           <a class="btn outline" href="authority-leads.html#order">Order</a>
         </div>
       </article>
-      <article class="feed-card">
+      <article class="feed-card feed-code-enforcement">
         <div class="feed-top"><span class="feed-num">Feed 03 · Real Estate Investors</span><span class="badge">Live</span></div>
         <h3>Code Enforcement Leads</h3>
         <p>Fresh municipal code-violation cases opened against distressed properties, pulled nightly from verified city records — with address, violation and code section.</p>
@@ -201,57 +210,68 @@
         <div class="feed-meta">12 boards mapped · Opening board by board</div>
         <div class="feed-actions">
           <a class="btn navy" href="licensee-directory.html">Explore Licensee Directory</a>
-          <a class="btn outline" href="#interest">Join waitlist</a>
+          <a class="btn outline" href="#interest" data-interest-feed="licensee">Join waitlist</a>
         </div>
       </article>
     </div>
   </div>
 </section>
 
-<section class="sec" id="interest">
+<section class="sec" id="interest" aria-labelledby="interest-title">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Request a sample or custom quote</span>
-      <h2>Tell us which feed and territory you want</h2>
-      <p>Ask for yesterday&rsquo;s real permits for your trade, check territory availability, or request a Revenue System quote.</p>
-    </div>
-    <div class="form-card">
+    <div class="form-card request-card">
+      <div class="request-intro">
+        <img src="/assets/brand/lead-central-logo-v2-white.png?v=20261231-v2" alt="Lead Central" width="1430" height="380" loading="lazy">
+        <span class="eyebrow">Let’s talk about your market</span>
+        <h2 id="interest-title">Request a sample or quote</h2>
+        <p>Tell us your trade and where you work. We’ll follow up with a sample of your local leads or a custom quote.</p>
+        <p class="request-free">No card required.</p>
+      </div>
       <form id="interest-form" class="lc-form" action="https://api.web3forms.com/submit" method="POST">
         <input type="hidden" name="subject" value="Lead Central interest / sample request">
         <input type="hidden" name="access_key" value="b9f27151-7eb3-4f7d-8809-85e49c76f481">
         <input type="hidden" name="source" value="leadcentralaz.com">
+        <input type="hidden" name="vertical" value="Permit Central — contractor permit feed">
         <div class="form-grid">
           <div class="field">
             <label for="in-name">Your name</label>
             <input id="in-name" name="name" type="text" autocomplete="name" required placeholder="Your name">
           </div>
           <div class="field">
-            <label for="in-email">Work email</label>
+            <label for="in-email">Email</label>
             <input id="in-email" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
           </div>
+          <div class="field">
+            <label for="in-trade">Trade</label>
+            <select id="in-trade" name="trade" required>
+              <option value="">Choose your trade</option>
+              <option value="Roofing">Roofing</option>
+              <option value="HVAC">HVAC</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Solar">Solar</option>
+              <option value="General Contractor">General Contractor</option>
+              <option value="Remodeling">Remodeling</option>
+              <option value="Insulation">Insulation</option>
+              <option value="Pool / Fencing / Landscaping">Pool / Fencing / Landscaping</option>
+              <option value="Real Estate Investing">Real Estate Investing</option>
+              <option value="Trucking">Trucking</option>
+              <option value="Licensed Professionals">Licensed Professionals</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="in-market">Market / city</label>
+            <input id="in-market" name="territory" type="text" autocomplete="address-level2" required placeholder="City, state or metro">
+          </div>
         </div>
-        <div class="field">
-          <label for="in-vertical">Which feed or plan?</label>
-          <select id="in-vertical" name="vertical" required>
-            <option value="">Choose a feed…</option>
-            <option value="Permit Central — contractor permit feed">Permit Central — contractor permit feed</option>
-            <option value="Authority Leads — trucking authority leads">Authority Leads — trucking authority leads</option>
-            <option value="Code Enforcement Leads — code-violation cases">Code Enforcement Leads — code-violation cases</option>
-            <option value="Licensee Directory — Arizona licensees waitlist">Licensee Directory — licensed professionals (waitlist)</option>
-            <option value="Lead System — $2,500 setup + $497/mo">Lead System — $2,500 setup + $497/mo</option>
-            <option value="Revenue System — custom quote">Revenue System — custom quote</option>
-            <option value="Not sure yet — help me pick">Not sure yet — help me pick</option>
-          </select>
+        <div class="field field-phone">
+          <label for="in-phone">Phone <span class="optional">(optional)</span></label>
+          <input id="in-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Your phone number">
         </div>
-        <div class="field">
-          <label for="in-note">Trade, city or territory (optional)</label>
-          <textarea id="in-note" name="note" placeholder="Tell us your trade and the cities or metro you cover"></textarea>
-        </div>
-        <div>
-          <button class="btn gold" type="submit">Send request</button>
-        </div>
+        <button class="btn gold request-submit" type="submit">Request my sample <span aria-hidden="true">→</span></button>
         <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
-        <p class="form-note">No card required. Paid plans are billed by official Lead Central invoice, payable by ACH bank transfer or domestic wire.</p>
+        <p class="form-note">No card required. Paid plans are billed by official invoice, payable by ACH or domestic wire.</p>
       </form>
     </div>
   </div>
@@ -297,7 +317,8 @@
     <div class="lv-bottom"><p>Every lead is a public record with its city or agency, permit or case number, and issue date, so you can verify it on the official portal. Lead Central is not affiliated with any government agency. Payment is by official Lead Central invoice, payable by ACH bank transfer or domestic wire.</p><p>© 2026/2027 Lead Central</p></div>
   </div>
 </footer>
-<script src="app.js"></script>
+<script src="app.js?v=20261231-form"></script>
+<script src="/assets/walkthrough/walkthrough.js?v=20261231-1" defer></script>
 <script src="/assets/markets-live-map.js?v=20261231-vibrant" defer></script>
 
 <script src="/assets/national-stats.js?v=20261231-national" defer></script>

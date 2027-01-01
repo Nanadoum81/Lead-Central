@@ -114,47 +114,102 @@
   var interestForm = document.getElementById('interest-form');
   if (interestForm) {
     var interestStatus = document.getElementById('form-status');
+    var interestFeeds = {
+      permit: 'Permit Central — contractor permit feed',
+      authority: 'Authority Leads — trucking authority leads',
+      code: 'Code Enforcement Leads — code-violation cases',
+      licensee: 'Licensee Directory — Arizona licensees waitlist',
+      lead: 'Lead System — $2,500 setup + $497/mo',
+      revenue: 'Revenue System — custom quote'
+    };
+    function setInterestFeed(key) {
+      if (!Object.prototype.hasOwnProperty.call(interestFeeds, key)) return;
+      field(interestForm, 'vertical').value = interestFeeds[key];
+      var heading = document.getElementById('interest-title');
+      var submitLabel = interestForm.querySelector('button[type="submit"]');
+      var waitlist = key === 'licensee';
+      if (heading) heading.textContent = waitlist ? 'Join the waitlist' : 'Request a sample or quote';
+      if (submitLabel) submitLabel.firstChild.textContent = (waitlist ? 'Join the waitlist' : 'Request my sample') + ' ';
+    }
+    function feedFromPath(path) {
+      var file = path.split('/').pop();
+      return {
+        'permit-central.html': 'permit',
+        'authority-leads.html': 'authority',
+        'code-enforcement.html': 'code',
+        'licensee-directory.html': 'licensee'
+      }[file] || '';
+    }
+    var requestedFeed = new URLSearchParams(location.search).get('feed') || '';
+    if (!requestedFeed && location.hash === '#interest' && document.referrer) {
+      try {
+        var ref = new URL(document.referrer);
+        if (ref.origin === location.origin) requestedFeed = feedFromPath(ref.pathname);
+      } catch (err) {}
+    }
+    if (requestedFeed) setInterestFeed(requestedFeed);
+    document.querySelectorAll('a[href="#interest"]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        setInterestFeed(link.getAttribute('data-interest-feed') || requestedFeed || 'permit');
+      });
+    });
+
     interestForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      var button = interestForm.querySelector('button[type="submit"]');
+      if (button.disabled) return;
       var name = value(interestForm, 'name');
       var email = value(interestForm, 'email');
-      var vertical = value(interestForm, 'vertical');
-      var note = value(interestForm, 'note');
+      var trade = value(interestForm, 'trade');
+      var territory = value(interestForm, 'territory');
+      var phone = value(interestForm, 'phone');
+      var vertical = value(interestForm, 'vertical') || interestFeeds.permit;
 
-      if (!name || !email || !vertical) {
-        interestStatus.textContent = 'Please add your name, your email, and the feed you want — then send again.';
+      if (!name || !email || !trade || !territory) {
+        interestStatus.textContent = 'Please add your name, email, trade, and market or city.';
         return;
       }
       if (!validEmail(email)) {
         interestStatus.textContent = 'That email does not look complete — check it and send again.';
         return;
       }
+      if (phone && phone.replace(/\D/g, '').length < 7) {
+        interestStatus.textContent = 'That phone number does not look complete — check it or leave it blank.';
+        return;
+      }
 
-      var button = interestForm.querySelector('button[type="submit"]');
       button.disabled = true;
       interestStatus.textContent = 'Sending your request…';
 
       var shortPlan = vertical.split(' — ')[0];
-      deliver(
-        {
-          subject: 'Lead Central interest / sample request',
-          name: name,
-          email: email,
-          feed: vertical,
-          note: note,
-          source: 'leadcentralaz.com',
-          tags: 'leadcentralaz.com, inquiry, ' + planTag(shortPlan)
-        },
-        {
-          request_type: 'sample',
-          source: 'leadcentralaz.com',
-          feed: vertical,
-          short_plan: shortPlan,
-          name: name,
-          email: email,
-          note: note
-        }
-      , interestForm).then(function (ok) {
+      var note = 'Trade: ' + trade + '; Market / city: ' + territory + (phone ? '; Phone: ' + phone : '');
+      var mail = {
+        subject: 'Lead Central interest / sample request',
+        name: name,
+        email: email,
+        feed: vertical,
+        trade: trade,
+        territory: territory,
+        note: note,
+        source: 'leadcentralaz.com',
+        tags: 'leadcentralaz.com, inquiry, ' + planTag(shortPlan)
+      };
+      var record = {
+        request_type: 'sample',
+        source: 'leadcentralaz.com',
+        feed: vertical,
+        short_plan: shortPlan,
+        name: name,
+        email: email,
+        trade: trade,
+        territory: territory,
+        note: note
+      };
+      if (phone) {
+        mail.phone = phone;
+        record.phone = phone;
+      }
+      deliver(mail, record, interestForm).then(function (ok) {
         button.disabled = false;
         interestStatus.textContent = ok
           ? 'Thanks, ' + name.split(' ')[0] + ' — your request is in. We will reply with the right sample, pricing, or launch notice for that feed.'
