@@ -35,11 +35,6 @@
   .panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
   .panel .note { color: #9AA7B5; font-size: 13.5px; margin-bottom: 18px; }
   svg.chart { width: 100%; height: auto; display: block; }
-  .qa { text-align: left; display: grid; gap: 12px; }
-  .qa .row { display: flex; justify-content: space-between; gap: 18px; border-bottom: 1px solid #232D38; padding-bottom: 12px; }
-  .qa .row:last-child { border-bottom: none; padding-bottom: 0; }
-  .qa .q { font-size: 14.5px; }
-  .qa .s { color: #E8A33D; font-size: 13.5px; font-weight: 700; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .callout {
     background: #1D1410; border: 1px solid #4A2E1B; border-radius: 20px;
     padding: 28px 30px; text-align: center;
@@ -62,7 +57,6 @@
     .metrics { grid-template-columns: repeat(2, 1fr); }
     .panel { padding: 22px 14px 16px; }
     .point { padding: 16px; }
-    .qa .row { flex-direction: column; gap: 2px; }
   }
 </style>
 </head>
@@ -71,55 +65,58 @@
 
   <span class="eyebrow">Forward Deployed Engineering — Case Study</span>
   <h1>Lead Central RAG Agent: 25 research documents,<br><span class="accent">one answerable index</span></h1>
-  <p class="sub">Lead Central&rsquo;s advantage is its research — the verified map of
-  public permit-data feeds and six scoped lead verticals, written up in 25 documents.
-  This agent answers questions from those documents only, cites the document and
-  section behind every answer, and — with no API key — returns the passages it found
-  instead of inventing prose.</p>
-  <p class="live">● Built and tested — <a href="https://github.com/Nanadoum81/LangChain-Rag-Agent">github.com/Nanadoum81/LangChain-Rag-Agent</a></p>
+  <p class="sub">Lead Central&rsquo;s edge is its research — a verified map of public
+  permit-data feeds and six scoped lead verticals. This system indexes all 25
+  documents into 933 chunks, so a question is answered from the research itself,
+  with the document and section it came from attached. With no API key it returns
+  the passages it found, verbatim — it cannot invent an answer.</p>
+  <p class="live">● Built and tested — code: <a href="https://github.com/Nanadoum81/LangChain-Rag-Agent">github.com/Nanadoum81/LangChain-Rag-Agent</a></p>
 
   <div class="metrics">
     <div class="metric"><div class="num">25</div><div class="lbl">Research documents<br>indexed</div></div>
-    <div class="metric"><div class="num">933</div><div class="lbl">Chunks in the<br>FAISS index</div></div>
+    <div class="metric"><div class="num">933</div><div class="lbl">Chunks in<br>the FAISS index</div></div>
     <div class="metric"><div class="num">21</div><div class="lbl">Tests in the suite<br>all key-free</div></div>
     <div class="metric"><div class="num green">20 / 21</div><div class="lbl">Passing — 1 failure<br>documented below</div></div>
   </div>
 
   <section>
     <h2>The <span class="accent">problem</span></h2>
-    <p class="lead">Twenty-five documents is too many to re-read every time a question
-    comes up — and too valuable to answer from memory. A general-purpose chatbot asked
-    about Connecticut permit data answers from general knowledge: plausibly,
-    confidently, and with no way to check it against the research that was actually
-    done. This agent answers from the documents, with citations — or, when no language
-    model is available, it returns the passages themselves.</p>
+    <p class="lead">Lead Central&rsquo;s competitive advantage is research: which
+    public permit-data feeds exist across the United States, through what system,
+    at what volume — plus scoped plans for six more lead verticals. It lives in
+    25 Markdown documents. Too many to re-read for every question, and too
+    valuable to answer from memory: a general-purpose chatbot asked about
+    Connecticut permit data will answer from general knowledge — plausibly,
+    confidently, and with no way to check it against the research that was
+    actually done. This layer makes the research answer for itself, with its
+    sources attached.</p>
   </section>
 
   <section>
     <h2>The <span class="accent">pipeline</span></h2>
-    <p class="lead">Load, chunk, embed, store, retrieve, answer. Two interfaces: a CLI and an HTTP server.</p>
+    <p class="lead">Six stages, from documents to cited answer. No human in the loop — and no API key required.</p>
     <div class="panel">
-      <svg class="chart" viewBox="0 0 760 448" role="img" aria-label="RAG pipeline flow: load, chunk, embed, store, retrieve, answer">
+      <svg class="chart" viewBox="0 0 760 448" role="img" aria-label="Pipeline flow: load, chunk, embed, store, retrieve, answer">
         <!-- stage boxes: x=100 w=560 h=52, arrows between -->
         <g font-family="inherit">
           <rect x="100" y="0" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
           <text x="380" y="24" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">1 · LOAD</text>
-          <text x="380" y="43" text-anchor="middle" fill="#9AA7B5" font-size="12.5">25 documents — feed maps, regional research, vertical scopes</text>
+          <text x="380" y="43" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Every document in corpus/ — feed maps, regional research, vertical scopes</text>
           <rect x="100" y="76" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
           <text x="380" y="100" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">2 · CHUNK</text>
-          <text x="380" y="119" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Split on headers first — each chunk keeps its section for the citation</text>
+          <text x="380" y="119" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Split on Markdown headers, then 1,000 chars / 150 overlap — the section is kept for citation</text>
           <rect x="100" y="152" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
           <text x="380" y="176" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">3 · EMBED</text>
-          <text x="380" y="195" text-anchor="middle" fill="#9AA7B5" font-size="12.5">TF-IDF with no key, OpenAI embeddings with one — interchangeable</text>
+          <text x="380" y="195" text-anchor="middle" fill="#9AA7B5" font-size="12.5">TF-IDF with no key; OpenAI text-embedding-3-small with one — document and section prepended</text>
           <rect x="100" y="228" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
           <text x="380" y="252" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">4 · STORE</text>
-          <text x="380" y="271" text-anchor="middle" fill="#9AA7B5" font-size="12.5">FAISS index persisted to disk — 933 chunks in the current build</text>
+          <text x="380" y="271" text-anchor="middle" fill="#9AA7B5" font-size="12.5">FAISS IndexFlatL2, persisted to disk — 933 chunks in the current build</text>
           <rect x="100" y="304" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
           <text x="380" y="328" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">5 · RETRIEVE</text>
-          <text x="380" y="347" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Hybrid: vector ranking + BM25, fused with Reciprocal Rank Fusion</text>
+          <text x="380" y="347" text-anchor="middle" fill="#9AA7B5" font-size="12.5">FAISS vector ranking fused with a BM25 keyword ranking via Reciprocal Rank Fusion</text>
           <rect x="100" y="380" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
           <text x="380" y="404" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">6 · ANSWER</text>
-          <text x="380" y="423" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Generative with an LLM, extractive without — citations either way</text>
+          <text x="380" y="423" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Generative with citations when an LLM is configured; extractive verbatim passages when it isn&rsquo;t</text>
           <g stroke="#E8A33D" stroke-width="2.5">
             <line x1="380" y1="54" x2="380" y2="70"/><line x1="380" y1="130" x2="380" y2="146"/>
             <line x1="380" y1="206" x2="380" y2="222"/><line x1="380" y1="282" x2="380" y2="298"/>
@@ -137,14 +134,13 @@
 
   <section>
     <h2>The corpus, <span class="accent">by group</span></h2>
-    <p class="lead">Lead Central&rsquo;s own documents, bundled so the agent is
-    self-contained — and sanitized before indexing: monetary figures, emails, and
-    phone numbers replaced with placeholders. Research knowledge only — no pricing,
-    no credentials, no lead records.</p>
+    <p class="lead">Twenty-five of Lead Central&rsquo;s own documents, counted from
+    the corpus folder. The 26th file in that folder is the manifest — it becomes
+    the story further down.</p>
     <div class="panel">
-      <svg class="chart" viewBox="0 0 760 220" role="img" aria-label="Corpus documents by group">
+      <svg class="chart" viewBox="0 0 760 220" role="img" aria-label="Documents per corpus group">
         <g font-size="13.5">
-          <!-- rows: label x 0..140 right-aligned, bar x=150, value after bar. Scale: 13 docs -> 520px -->
+          <!-- rows: label x 0..140 right-aligned, bar x=150, value after bar -->
           <text x="140" y="21" text-anchor="end" fill="#EDF1F5">Regional research</text>
           <rect x="150" y="6" width="520" height="20" rx="5" fill="#E8A33D"/><text x="678" y="21" fill="#EDF1F5" font-weight="700">13</text>
           <text x="140" y="57" text-anchor="end" fill="#EDF1F5">Vertical scopes</text>
@@ -163,58 +159,82 @@
   </section>
 
   <section>
-    <h2>Five questions, <span class="accent">five sources</span></h2>
-    <p class="lead">The test suite asserts these against the bundled corpus: the
-    document that actually contains the answer must be the document the agent
-    retrieves — for these five, at rank #1.</p>
+    <h2>The test suite, <span class="accent">in full</span></h2>
+    <p class="lead">Every test runs key-free — no API key, no network — against the
+    bundled corpus, run Jan 1, 2027. The red bar is not a slow night: it is one
+    real retrieval defect, kept red on purpose. The story is below.</p>
     <div class="panel">
-      <div class="qa">
-        <div class="row"><span class="q">Which states have no public permit feed available?</span><span class="s">NATIONAL-FEED-SCAN.md</span></div>
-        <div class="row"><span class="q">What permit data feed covers Hartford, Connecticut?</span><span class="s">research-ct.md</span></div>
-        <div class="row"><span class="q">How does the trucking vertical find brand-new motor carriers to sell as leads?</span><span class="s">vertical-trucking-motor-carriers.md</span></div>
-        <div class="row"><span class="q">Which permit feeds exist in Texas and Oklahoma?</span><span class="s">national-texas-oklahoma.md</span></div>
-        <div class="row"><span class="q">How would Lead Central expand into the auto vertical?</span><span class="s">AUTO-VERTICAL-FEED-MAP.md</span></div>
-      </div>
+      <svg class="chart" viewBox="0 0 760 250" role="img" aria-label="Test suite results: 17 retrieval tests, 4 ask-flow tests, 20 passing, 1 failing">
+        <g>
+          <line x1="60" y1="200" x2="720" y2="200" stroke="#2C3947" stroke-width="1.5"/>
+          <!-- scale: 20 -> 170px. 17->145, 4->34, 20->170, 1->9 -->
+          <rect x="120" y="55" width="90" height="145" rx="6" fill="#E8A33D"/>
+          <text x="165" y="43" text-anchor="middle" fill="#EDF1F5" font-size="15" font-weight="700">17</text>
+          <text x="165" y="222" text-anchor="middle" fill="#9AA7B5" font-size="13.5">Retrieval</text>
+          <rect x="290" y="166" width="90" height="34" rx="6" fill="#E8A33D"/>
+          <text x="335" y="154" text-anchor="middle" fill="#EDF1F5" font-size="15" font-weight="700">4</text>
+          <text x="335" y="222" text-anchor="middle" fill="#9AA7B5" font-size="13.5">Ask-flow</text>
+          <rect x="460" y="30" width="90" height="170" rx="6" fill="#E8A33D"/>
+          <text x="505" y="18" text-anchor="middle" fill="#EDF1F5" font-size="15" font-weight="700">20</text>
+          <text x="505" y="222" text-anchor="middle" fill="#9AA7B5" font-size="13.5">Passing</text>
+          <rect x="630" y="191" width="90" height="9" rx="4" fill="#E4572E"/>
+          <text x="675" y="179" text-anchor="middle" fill="#E4572E" font-size="15" font-weight="700">1</text>
+          <text x="675" y="222" text-anchor="middle" fill="#9AA7B5" font-size="13.5">Failing</text>
+        </g>
+      </svg>
     </div>
   </section>
 
   <section>
     <div class="callout">
       <h3>The manifest that outranked its own document</h3>
-      <p>One of the 21 tests is red, and it is staying in this write-up. Asked through
-      the HTTP server, &ldquo;What is Lead Central and what businesses are under
-      it?&rdquo; returns <strong>SOURCES.md</strong> as the top citation — the
-      corpus&rsquo;s own manifest, which describes the overview document in almost
-      the question&rsquo;s exact words, outranking the document it describes. The
-      manifest was indexed as content; it is not content.</p>
-      <p>The correct document is still in the results — answers remain sourced — but
-      the flagship citation is wrong, and the suite says so. The rule that came out
-      of it: <strong>meta-documents about a corpus do not belong in the corpus.</strong>
-      The fix is one loader change and a rebuild; until it lands, the failure stays
-      visible rather than being asserted away.</p>
+      <p>Asked through the HTTP server, &ldquo;What is Lead Central and what
+      businesses are under it?&rdquo; returns <strong>SOURCES.md</strong> as the
+      top citation — the corpus&rsquo;s own manifest, which describes the overview
+      document in almost the question&rsquo;s own words. In lexical retrieval, the
+      manifest outranks the document it describes. The expected source,
+      lead-central-overview.txt, is still in the results — answers remain sourced —
+      but the flagship citation for this question class points at the table of
+      contents instead of the source.</p>
+      <p>The rule that came out of it: <strong>meta-documents about a corpus do not
+      belong in the corpus</strong>. The fix is one loader change — exclude
+      SOURCES.md at ingest and rebuild. Until that change is made and the test
+      goes green, the failure stays visible in the suite and on this page — not
+      asserted away, not quietly re-scoped.</p>
     </div>
   </section>
 
   <section>
     <h2>Second mode: <span class="accent">the OpenAI backend</span></h2>
-    <p class="lead">The same architecture runs against a second backend to prove the
-    design is not welded to the fallback. Set <em>OPENAI_API_KEY</em> and embeddings
-    swap to text-embedding-3-small and answering to gpt-4o-mini, grounded in the same
-    retrieved passages. Stated plainly: the generative mode is implemented and wired,
-    but the verified run behind this page is the key-free TF-IDF mode — no claim here
-    depends on the OpenAI path having been exercised.</p>
+    <p class="lead">The same architecture runs against a second embedding and
+    answering backend, to prove the design is not welded to the fallback. Setting
+    OPENAI_API_KEY swaps in OpenAI text-embedding-3-small and gpt-4o-mini, which
+    answers only from the retrieved passages and cites them as [1], [2], …
+    Nothing else changes — same loader, same chunking, same FAISS store, same
+    hybrid retrieval. One caveat, documented in the README: the index must be
+    rebuilt when the backend changes, because the persisted index holds vectors
+    from whichever backend built it.</p>
     <div class="metrics" style="grid-template-columns:repeat(3,1fr);margin-bottom:26px;">
-      <div class="metric"><div class="num">1</div><div class="lbl">Environment variable<br>to switch backends</div></div>
-      <div class="metric"><div class="num">0</div><div class="lbl">Pipeline stages<br>changed by the swap</div></div>
-      <div class="metric"><div class="num">2</div><div class="lbl">Answering modes<br>generative / extractive</div></div>
+      <div class="metric"><div class="num">1</div><div class="lbl">Env variable<br>switches the backend</div></div>
+      <div class="metric"><div class="num">0</div><div class="lbl">Stages changed<br>beyond embed + answer</div></div>
+      <div class="metric"><div class="num">21</div><div class="lbl">Tests run key-free<br>none need the OpenAI path</div></div>
     </div>
     <div class="panel">
-      <h3>Known limit, stated plainly</h3>
-      <p class="note" style="margin-bottom:0;">In TF-IDF mode, a fact buried in a single row of a very large table
-      (one city&rsquo;s row inside a 25-city regional table) can rank below prose chunks that repeat the
-      question&rsquo;s generic terms — retrieval is lexical, not semantic. The hybrid BM25 fusion narrows
-      this; the OpenAI embedding mode is the designed answer to it. One operational caveat: rebuild the
-      index when the backend changes — the persisted FAISS index holds vectors from whichever backend built it.</p>
+      <h3>One suite, both backends</h3>
+      <p class="note">The 21 tests assert that the document which actually contains the answer is the document the agent retrieves. They run anywhere — no API key, no network — so the verified configuration is the key-free TF-IDF mode; the generative mode is implemented and wired, but no claim on this page depends on it having been exercised.</p>
+      <svg class="chart" viewBox="0 0 760 148" role="img" aria-label="Test suite composition: 11 source-in-top-results, 5 flagship rank 1, 4 ask-flow, 1 citation shape">
+        <g font-size="13.5">
+          <text x="140" y="21" text-anchor="end" fill="#EDF1F5">Source in top results</text>
+          <rect x="150" y="6" width="520" height="20" rx="5" fill="#3FB97F"/><text x="678" y="21" fill="#EDF1F5" font-weight="700">11</text>
+          <text x="140" y="57" text-anchor="end" fill="#EDF1F5">Flagship rank #1</text>
+          <rect x="150" y="42" width="236" height="20" rx="5" fill="#3FB97F"/><text x="394" y="57" fill="#EDF1F5" font-weight="700">5</text>
+          <text x="140" y="93" text-anchor="end" fill="#EDF1F5">Ask-flow tests</text>
+          <rect x="150" y="78" width="189" height="20" rx="5" fill="#3FB97F"/><text x="347" y="93" fill="#EDF1F5" font-weight="700">4</text>
+          <text x="140" y="129" text-anchor="end" fill="#EDF1F5">Citation shape</text>
+          <rect x="150" y="114" width="47" height="20" rx="5" fill="#3FB97F"/><text x="205" y="129" fill="#EDF1F5" font-weight="700">1</text>
+        </g>
+      </svg>
+      <p class="note" style="margin:14px 0 0;">Known limit, stated plainly: in TF-IDF mode, a fact buried in a single row of a very large table — one city&rsquo;s row inside a 25-city regional table — can rank below prose chunks that repeat the question&rsquo;s generic terms. Retrieval is lexical, not semantic; the OpenAI embedding mode is the designed answer to it.</p>
     </div>
   </section>
 
@@ -222,24 +242,25 @@
     <h2>What an FDE reader should <span class="accent">take from this</span></h2>
     <div class="points">
       <div class="point"><div class="n">1</div><div><h3>Retrieval is the product</h3>
-        <p>Not the language model — in the verified configuration there isn&rsquo;t one. It&rsquo;s 25 documents of real research behaving like one answerable source, every answer traceable to its document and section.</p></div></div>
-      <div class="point"><div class="n">2</div><div><h3>Built means tested — key-free</h3>
-        <p>21 tests assert the document containing the answer is the document retrieved, with rank-#1 assertions for five flagship questions. They run anywhere: no API key, no network.</p></div></div>
+        <p>The value is not the language model — in the verified configuration there isn&rsquo;t one. It is 25 documents of real research behaving like one answerable source, with every answer traceable to the document and section it came from.</p></div></div>
+      <div class="point"><div class="n">2</div><div><h3>Built means tested, and the tests are key-free</h3>
+        <p>Twenty-one tests assert that the document which actually contains the answer is the document the agent retrieves — including rank-#1 assertions for five flagship questions. They run anywhere, with no API key and no network.</p></div></div>
       <div class="point"><div class="n">3</div><div><h3>Failure handling you can point to</h3>
-        <p>A fallback mode where fabrication is impossible by construction, and a failing test that names a real retrieval defect — documented above, not asserted away.</p></div></div>
+        <p>A fallback mode in which fabrication is impossible by construction, and a failing test that names a real retrieval defect — documented above, not asserted away.</p></div></div>
       <div class="point"><div class="n">4</div><div><h3>The architecture ports</h3>
-        <p>A second backend is one environment variable and an index rebuild; the corpus is one folder, so pointing the pipeline at another business&rsquo;s documents is a corpus swap, not a rewrite.</p></div></div>
+        <p>A second backend is one environment variable and an index rebuild; the corpus is one folder, so pointing the same pipeline at another business&rsquo;s documents is a corpus swap, not a rewrite.</p></div></div>
       <div class="point"><div class="n">5</div><div><h3>Limits are documented, not hidden</h3>
-        <p>One red test, lexical retrieval&rsquo;s weakness on single-row table facts, a generative mode implemented but unverified in this run, and an agent that runs locally rather than on a production host. The seams are written down.</p></div></div>
+        <p>One red test, lexical retrieval&rsquo;s known weakness on single-row table facts, a generative mode implemented but unverified in this run, and an agent that runs locally rather than on a production host. The seams are written down, not papered over.</p></div></div>
     </div>
   </section>
 
   <footer>
-    <p>Built for Lead Central by Emmanuel Nanadoum, Blair Digital Studios —
-    architected, directed, and operated by him, with AI-assisted development.
-    FDE proof work (Build 8 of the FDE sprint) for a pre-revenue product.
-    All figures verified from the project&rsquo;s own files (README, index
-    metadata, corpus) and a pytest run executed Jan 1, 2027: 20 of 21 passing.</p>
+    <p>Built for Lead Central by Emmanuel Nanadoum — architected, directed, and
+    operated by him, with AI-assisted development (Blair Digital Studios).
+    All figures verified from the project&rsquo;s own files (corpus listing;
+    index/meta.json) and a test run executed Jan 1, 2027. This is FDE proof work
+    (Build 8 of the FDE sprint) for a pre-revenue product. Full written case
+    study: CASE-STUDY.md in this project.</p>
     <p>This page is fully self-contained — no external scripts, fonts, or images.</p>
   </footer>
 
