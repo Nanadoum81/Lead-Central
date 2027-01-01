@@ -23,9 +23,9 @@ body footer.lcx-footer.lv-footer .lv-bottom p:last-child{white-space:nowrap;colo
 .app>footer.lv-footer{grid-column:1/-1}
 body{--gold:#F0B83E;--gold-light:#FFD875}
 section.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#071C35 0%,#0B315D 52%,#104A80 100%)}
-section.hero::before,section.hero::after{width:360px;height:360px;right:-80px;top:15%;border:1px solid rgba(255,216,117,.28);border-radius:50%;box-shadow:0 0 0 48px rgba(8,35,65,0);outline:1px solid rgba(255,216,117,.08);outline-offset:42px}
+section.hero::before,section.hero::after{content:"";position:absolute;pointer-events:none;z-index:-1}
 section.hero::before{inset:-20%;background:radial-gradient(ellipse at 75% 25%,rgba(35,145,225,.25),rgba(35,145,225,0) 40%),radial-gradient(ellipse at 15% 85%,rgba(25,151,224,.28),rgba(25,151,224,0) 45%)}
-section.hero::after{width:440px;height:440px;right:8%;top:12%;border:1px solid rgba(255,216,117,.22);border-radius:50%;box-shadow:0 0 0 55px rgba(255,216,117,.035),0 0 0 110px rgba(255,216,117,.025),inset 0 0 70px rgba(255,216,117,.08)}
+section.hero::after{width:360px;height:360px;right:-80px;top:15%;border:1px solid rgba(255,216,117,.28);border-radius:50%;outline:1px solid rgba(255,216,117,.08);outline-offset:42px}
 section.hero h1 em{background:linear-gradient(100deg,#FFE49A,#F4B936 55%,#FFD978);-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn.gold,.site-head nav a.cta{background:linear-gradient(120deg,#F2BC43,#FFD978);border-color:#F2BC43;color:#09223D}
 .strip .stat,.statband .stat{border-top:3px solid #F0B83E}
