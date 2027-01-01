@@ -3,36 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lead Central — Client Workspace</title>
-<meta name="description" content="Lead Central client workspace: permit leads for contractors, filtered by trade, area and date.">
+<title>Lead Central — Client Portal</title>
+<meta name="description" content="Lead Central client portal: live municipal permit leads filtered to your trade and exclusive territory.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.ico?v=20261231-v2" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261231-v2">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261231-v2">
 <link rel="manifest" href="/site.webmanifest?v=20261231-v2">
-<link rel="stylesheet" href="crm.css">
+<link rel="stylesheet" href="crm.css?v=20261231-live1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<div class="app">
+
+<!-- Authenticated Client Portal Login -->
+<section class="auth-shell" id="authView" aria-label="Client portal sign in">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img src="/assets/brand/lead-central-logo-v2-white.png?v=20261231-v2" alt="Lead Central" width="1430" height="380">
+      <span class="auth-badge">Client Portal</span>
+    </div>
+    <div class="auth-body">
+      <h1>Sign in to your workspace</h1>
+      <p class="auth-sub">Access your verified municipal permit leads, saved pipeline, and territory feed.</p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Sign-in method">
+        <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-mode="magic">Email link</button>
+        <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-mode="password">Password</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <label class="auth-field">
+          <span>Work email</span>
+          <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@yourcompany.com" required>
+        </label>
+        <label class="auth-field" id="authPassWrap" hidden>
+          <span>Password</span>
+          <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+        </label>
+        <button type="submit" class="btn primary auth-submit" id="authSubmit">Send sign-in link</button>
+        <div class="auth-msg" id="authMsg" role="alert" aria-live="polite"></div>
+      </form>
+
+      <div class="auth-foot">
+        <span>Invite-only access for active subscribers.</span>
+        <a href="/subscribe.html">Need a territory? Start a subscription &rarr;</a>
+      </div>
+    </div>
+  </div>
+  <footer class="auth-legal">
+    <a href="https://leadcentralaz.com/">leadcentralaz.com</a> &middot; Verified municipal permit leads for contractors
+  </footer>
+</section>
+
+<!-- Logged-in Client Workspace -->
+<div class="app" id="appView" hidden>
   <aside class="side" id="side" aria-label="Workspace navigation">
     <a class="logo" href="#leads" aria-label="Lead Central workspace home">
       <img src="/assets/brand/lead-central-logo-v2-white.png?v=20261231-v2" alt="Lead Central" width="1430" height="380">
-      <small>Client Workspace</small>
+      <small>Client Portal</small>
     </a>
     <nav class="nav">
       <div class="nav-label">Workspace</div>
-      <a href="#leads" data-nav="leads"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Leads<span class="count" id="navCount">70</span></a>
+      <a href="#leads" data-nav="leads"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Leads<span class="count" id="navCount">0</span></a>
       <a href="#saved" data-nav="saved"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9L3.5 9.7l5.9-.8z"/></svg>Saved leads<span class="count" id="navSaved">0</span></a>
-      <a href="#markets" data-nav="markets"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Markets</a>
+      <a href="#markets" data-nav="markets"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Territories</a>
       <div class="nav-label">Account</div>
       <a href="#account" data-nav="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Account &amp; plan</a>
     </nav>
     <div class="side-foot">
       <a class="acct" href="#account">
-        <span class="avatar">SW</span>
-        <span><b>Sample workspace</b><span>Lead Feed · Sample</span></span>
+        <span class="avatar" id="sideAvatar">LC</span>
+        <span><b id="sideCompany">Loading...</b><span id="sidePlan">Active subscriber</span></span>
       </a>
+      <button type="button" class="side-signout" id="sideSignOut">Sign out</button>
       <a class="site-link" href="https://leadcentralaz.com/">leadcentralaz.com &rarr;</a>
     </div>
   </aside>
@@ -42,24 +85,24 @@
     <header class="topbar">
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <a class="m-logo" href="#leads" aria-label="Lead Central"><img src="/assets/brand/lead-central-logo-v2.png?v=20261231-v2" alt="Lead Central" width="1430" height="380"></a>
-      <div class="crumbs">Client Workspace &nbsp;/&nbsp; <b id="crumb">Leads</b></div>
+      <div class="crumbs">Client Portal &nbsp;/&nbsp; <b id="crumb">Leads</b></div>
       <div class="spacer"></div>
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="topSearch" type="search" placeholder="Search address, permit # or scope" aria-label="Search leads">
       </div>
-      <span class="sample-pill"><i></i>Sample lead file</span>
+      <span class="live-pill" id="livePill"><i></i><span id="planPillText">Active feed</span></span>
     </header>
 
     <main class="content" id="main" tabindex="-1"></main>
-    <footer class="foot"><img class="foot-logo" src="/assets/brand/lead-central-logo-v2.png?v=20261231-v2" alt="Lead Central" width="1430" height="380">Lead Central · Permit leads for contractors across the U.S. · Every lead is a public permit record with its city, permit number and issue date, so you can verify it on the city's own portal. Lead Central is not affiliated with any government agency.</footer>
+    <footer class="foot"><img class="foot-logo" src="/assets/brand/lead-central-logo-v2.png?v=20261231-v2" alt="Lead Central" width="1430" height="380">Lead Central · Permit leads for contractors across the U.S. · Every lead is a verified municipal permit record with its city, permit number and issue date. Lead Central is not affiliated with any government agency.</footer>
   </div>
 </div>
 
-<nav class="mobile-nav" aria-label="Workspace">
+<nav class="mobile-nav" id="mobileNav" aria-label="Workspace" hidden>
   <a href="#leads" data-nav="leads"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Leads</a>
   <a href="#saved" data-nav="saved"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9L3.5 9.7l5.9-.8z"/></svg>Saved</a>
-  <a href="#markets" data-nav="markets"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Markets</a>
+  <a href="#markets" data-nav="markets"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Territories</a>
   <a href="#account" data-nav="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Account</a>
 </nav>
 
@@ -67,8 +110,7 @@
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true"></aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../app.js"></script>
-<script src="leads-data.js"></script>
-<script src="crm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="crm.js?v=20261231-live1"></script>
 </body>
 </html>
