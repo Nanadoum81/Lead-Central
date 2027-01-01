@@ -268,3 +268,5 @@ table.leads tbody tr:last-child td{border-bottom:0}
 .unlock-note{margin:12px 0 0;color:#5B6B7B;font-size:12.5px;line-height:1.45;text-align:left}
 .unlock-note-card{margin:0;padding:12px 18px;border-top:1px solid #EEE8DA;background:#FBFAF6}
 .unlock-note-crm{margin:0 0 10px}
+
+.foot .foot-logo{display:block;width:auto;height:36px;max-width:100%;margin:0 auto 12px}
