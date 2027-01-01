@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead Central — Ask the Feed Research</title>
+<meta name="description" content="Ask the Feed Research: a retrieval agent over Lead Central's own 25 research documents. Every answer is passages from the corpus, with the document and section behind each one.">
+<style>
+:root{--bg:#EEEEEC;--panel:#F8F8F7;--ink:#111;--line:#CFCFCB;--line2:#E1E1DD;--mut:#5F5F5B;--ok:#1E7A3C;--err:#B3261E;--term:#151515}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6}
+a{color:var(--ink)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+.wrap{width:min(1180px,100% - 56px);margin:0 auto}
+
+.bar{border-bottom:1px solid var(--ink);background:var(--bg)}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.04em}
+.bar .l{display:flex;gap:18px;align-items:center}
+.bar .brand{font-weight:600;font-size:14px;letter-spacing:.02em;text-decoration:none}
+.bar-kind{border-left:1px solid var(--line);padding-left:18px;color:var(--mut)}
+.bar nav{display:flex;gap:18px}
+.bar nav a{text-decoration:none;color:var(--mut)}
+.bar nav a:hover{color:var(--ink)}
+
+.hero{padding:56px 0 8px}
+.kicker{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mut);letter-spacing:.06em}
+h1{font-size:clamp(32px,4.2vw,50px);line-height:1.05;letter-spacing:-.025em;font-weight:600;margin:14px 0 0;max-width:820px}
+.sub{max-width:720px;color:#333;font-size:18px;margin:20px 0 0}
+.sub b{font-weight:600}
+.status{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mut);margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.status .sep{color:var(--line)}
+
+.askbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;margin-top:30px}
+.askbox label{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut);letter-spacing:.05em;display:block;margin-bottom:10px}
+.askrow{display:flex;gap:10px}
+.askrow input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);min-width:0}
+.askrow input:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+.askrow button{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:14px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:4px;padding:12px 26px;cursor:pointer}
+.askrow button:hover{background:#2A2A2A}
+.askrow button:disabled{background:var(--mut);border-color:var(--mut);cursor:wait}
+.examples{margin-top:12px;font-size:13.5px;color:var(--mut)}
+.examples button{font:inherit;font-size:13.5px;background:none;border:0;border-bottom:1px solid var(--line);color:#333;cursor:pointer;padding:0;margin-right:14px}
+.examples button:hover{border-bottom-color:var(--ink);color:var(--ink)}
+
+#result{margin-top:48px;display:none}
+.shead{display:grid;grid-template-columns:180px 1fr;gap:24px;border-top:1px solid var(--ink);padding-top:18px;margin-bottom:26px}
+.shead .no{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;color:var(--mut);padding-top:8px}
+.shead h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;letter-spacing:-.02em;margin:0;font-weight:600}
+.shead p{margin:8px 0 0;color:#333;max-width:680px}
+.loading{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;color:var(--mut)}
+.errline{color:var(--err);font-size:15px}
+
+.passage{border:1px solid var(--line);background:var(--panel);border-radius:4px;margin-bottom:18px;overflow:hidden}
+.passage .ph{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut);padding:9px 16px;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between;gap:16px}
+.passage .ph .ref{color:var(--ink);font-weight:600;white-space:nowrap}
+.passage .ph .cite{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.passage .pb{padding:6px 18px 12px}
+
+.md{font-size:15.5px;color:#1c1c1c}
+.md p{margin:12px 0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{font-weight:600;letter-spacing:-.015em;line-height:1.25;margin:20px 0 8px}
+.md h1{font-size:22px}.md h2{font-size:20px}.md h3{font-size:17px}.md h4,.md h5,.md h6{font-size:15px}
+.md ul,.md ol{margin:10px 0;padding-left:24px}
+.md li{margin:4px 0}
+.md li.nested1{margin-left:20px;list-style:none}
+.md li.nested2{margin-left:40px;list-style:none}
+.md code{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;background:#ECECEA;border:1px solid var(--line2);border-radius:3px;padding:0 4px;word-break:break-word}
+.md pre{background:var(--term);color:#D6D6D2;border-radius:6px;padding:14px 16px;overflow-x:auto;margin:14px 0}
+.md pre code{background:none;border:0;color:inherit;padding:0;font-size:12.5px;line-height:1.7}
+.md blockquote{border-left:2px solid var(--ink);margin:14px 0;padding:2px 0 2px 16px;color:#333}
+.md hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.md a{color:var(--ink);text-decoration:underline}
+.md sup.cite{font-size:11px;line-height:0}
+.md sup.cite a{color:var(--mut);text-decoration:none;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+.md sup.cite a:hover{color:var(--ink)}
+.mdtable{overflow-x:auto;margin:14px 0}
+.md table{border-collapse:collapse;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12.5px;min-width:100%}
+.md th{text-align:left;font-weight:500;color:var(--mut);border-bottom:1px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+.md td{border-bottom:1px solid var(--line);padding:7px 10px 7px 0;vertical-align:top}
+
+.srchead{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut);letter-spacing:.05em;margin:34px 0 4px}
+.src{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px}
+.src th{text-align:left;font-weight:500;color:var(--mut);border-bottom:1px solid var(--ink);padding:6px 8px 6px 0}
+.src td{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}
+.src td.n{color:var(--mut);width:36px}
+.src td.sc{text-align:right;width:70px;color:var(--mut)}
+.src th.sc{text-align:right}
+.src tr:target td{background:#E7E7E2}
+
+.foot{border-top:1px solid var(--line);padding:14px 0;margin-top:72px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut)}
+.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .shead{grid-template-columns:1fr;gap:4px}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 36px)}
+  .bar nav{display:none}
+  .bar-kind{padding-left:12px;font-size:11px}
+  .hero{padding:40px 0 4px}
+  .askrow{flex-direction:column}
+  .askrow button{width:100%}
+  .passage .ph .cite{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="bar" id="top"><div class="wrap">
+  <div class="l"><a class="brand" href="#top">Lead Central</a><span class="bar-kind">ask the feed research</span></div>
+  <nav><a href="https://leadcentralaz.com/case-study/">case study</a><a href="https://leadcentralaz.com/rag-case/">rag case study</a><a href="https://github.com/Nanadoum81/LangChain-Rag-Agent">code</a></nav>
+</div></header>
+
+<div class="wrap hero">
+  <div class="kicker">LEAD CENTRAL · RESEARCH CORPUS · 25 DOCUMENTS</div>
+  <h1>Ask the Feed Research</h1>
+  <p class="sub">Questions answered from Lead Central's own feed research — and nothing else. Every answer is built from the documents themselves, with the <b>document and section behind each passage</b> cited underneath.</p>
+  <div class="status" id="status"><span class="dot" aria-hidden="true"></span><span id="status-text">corpus index loading…</span></div>
+
+  <form class="askbox" id="ask-form">
+    <label for="q">ASK A QUESTION</label>
+    <div class="askrow">
+      <input type="text" id="q" placeholder="e.g. Which states have no public permit feed available?" autocomplete="off" required>
+      <button type="submit" id="ask-btn">Ask</button>
+    </div>
+    <div class="examples">
+      Try:
+      <button type="button" data-q="Which states have no public permit feed available?">states with no feed</button>
+      <button type="button" data-q="What permit data feed covers Hartford, Connecticut?">the Hartford feed</button>
+      <button type="button" data-q="How does the trucking vertical find brand-new motor carriers to sell as leads?">the trucking vertical</button>
+    </div>
+  </form>
+
+  <div id="result" aria-live="polite">
+    <div class="shead">
+      <div class="no">answer</div>
+      <div><h2 id="result-q"></h2><p id="result-mode"></p></div>
+    </div>
+    <div id="answer"></div>
+    <div id="sources"></div>
+  </div>
+</div>
+
+<footer class="foot"><div class="wrap">
+  <span>Lead Central — Ask the Feed Research</span>
+  <span>answers cite the corpus · no passage, no claim</span>
+</div></footer>
+
+<script>
+"use strict";
+/*
+ * Client-side port of the Lead Central RAG agent's key-free retrieval
+ * (rag.py, TF-IDF mode). The browser runs the same math as the Python
+ * reference implementation:
+ *
+ *   query -> TF-IDF vector (sklearn TfidfVectorizer: lowercase, word
+ *   n-grams 1-2, sublinear tf, fitted idf, L2-normalized) -> squared-L2
+ *   ranking against the stored chunk vectors (FAISS IndexFlatL2 over
+ *   unit-norm vectors, cosine = 1 - dist/2)
+ *   + BM25Okapi (LangChain BM25Retriever: preprocessing is bare
+ *   text.split(); k1=1.5, b=0.75, epsilon-floored idf)
+ *   -> Reciprocal Rank Fusion, 1/(60 + rank), over both pools
+ *   (pool = max(3k, 10)), keyed by chunk text exactly as rag.py keys its
+ *   dicts -> top-k passages with citations, extractive answer assembly
+ *   identical to rag.ask().
+ *
+ * All statistics (vocabulary, idf, chunk vectors, BM25 term frequencies)
+ * are exported from the Python build — nothing is re-derived here.
+ */
+
+var RRF_C = 60;
+var BM25_K1 = 1.5;
+var BM25_B = 0.75;
+
+function createEngine(data) {
+  var chunks = data.chunks;
+  var n = chunks.length;
+
+  // --- TF-IDF structures -------------------------------------------------
+  var vocab = data.tfidf.vocab;
+  var vocabIndex = new Map();
+  for (var i = 0; i < vocab.length; i++) vocabIndex.set(vocab[i], i);
+  var idf = data.tfidf.idf;
+  var chunkVecs = data.tfidf.vecs.map(function (flat) {
+    var idx = new Int32Array(flat.length / 2);
+    var val = new Float64Array(flat.length / 2);
+    for (var j = 0; j < idx.length; j++) {
+      idx[j] = flat[2 * j];
+      val[j] = flat[2 * j + 1];
+    }
+    return { idx: idx, val: val };
+  });
+
+  // --- BM25 structures ---------------------------------------------------
+  var bm25TermIndex = new Map();
+  data.bm25.terms.forEach(function (t, i) { bm25TermIndex.set(t, i); });
+  var bm25Idf = data.bm25.idf;
+  var docLen = data.bm25.docLen;
+  var avgdl = data.bm25.avgdl;
+  // postings: termId -> flat [chunkIdx, freq, chunkIdx, freq, ...]
+  var postings = new Array(data.bm25.terms.length);
+  data.bm25.freqs.forEach(function (flat, chunkIdx) {
+    for (var j = 0; j < flat.length; j += 2) {
+      var tid = flat[j];
+      if (!postings[tid]) postings[tid] = [];
+      postings[tid].push(chunkIdx, flat[j + 1]);
+    }
+  });
+  // per-chunk BM25 denominator constant: k1 * (1 - b + b * len / avgdl)
+  var bm25Denom = new Float64Array(n);
+  for (var d = 0; d < n; d++) {
+    bm25Denom[d] = BM25_K1 * (1 - BM25_B + BM25_B * docLen[d] / avgdl);
+  }
+
+  // --- sklearn analyzer --------------------------------------------------
+  // TfidfVectorizer(lowercase=True, token_pattern=(?u)\b\w\w+\b,
+  // ngram_range=(1,2)): lowercase, take maximal runs of Unicode word
+  // characters (letters, numbers, underscore — Python re \w), keep runs
+  // of length >= 2, then form unigrams + bigrams over the token stream.
+  var WORD_RUN = /[\p{L}\p{N}_]+/gu;
+  function analyze(text) {
+    var lower = text.toLowerCase();
+    var runs = lower.match(WORD_RUN) || [];
+    var tokens = [];
+    for (var i = 0; i < runs.length; i++) {
+      if (runs[i].length >= 2) tokens.push(runs[i]);
+    }
+    var feats = [];
+    for (var a = 0; a < tokens.length; a++) {
+      feats.push(tokens[a]);
+      if (a + 1 < tokens.length) feats.push(tokens[a] + " " + tokens[a + 1]);
+    }
+    return feats;
+  }
+
+  // Sparse query vector as a Map colIdx -> value, mirroring
+  // TfidfEmbeddings._embed: tfidf (sublinear tf) -> L2 normalize ->
+  // float32 -> renormalize.
+  function queryVector(question) {
+    var counts = new Map();
+    var feats = analyze(question);
+    for (var i = 0; i < feats.length; i++) {
+      var col = vocabIndex.get(feats[i]);
+      if (col !== undefined) counts.set(col, (counts.get(col) || 0) + 1);
+    }
+    var vec = new Map();
+    counts.forEach(function (c, col) {
+      vec.set(col, (1 + Math.log(c)) * idf[col]);
+    });
+    var norm = 0;
+    vec.forEach(function (v) { norm += v * v; });
+    norm = Math.sqrt(norm);
+    if (norm > 0) vec.forEach(function (v, col) { vec.set(col, Math.fround(v / norm)); });
+    var norm2 = 0;
+    vec.forEach(function (v) { norm2 += v * v; });
+    norm2 = Math.sqrt(norm2);
+    if (norm2 > 0) vec.forEach(function (v, col) { vec.set(col, Math.fround(v / norm2)); });
+    return vec;
+  }
+
+  // --- vector ranking: squared L2 against every chunk vector -------------
+  function vecRank(question, pool) {
+    var q = queryVector(question);
+    var scored = new Array(n);
+    for (var i = 0; i < n; i++) {
+      var cv = chunkVecs[i];
+      var d2 = 0;
+      // walk the chunk's sparse entries; query terms not in the chunk
+      // contribute q^2, chunk terms not in the query contribute d^2.
+      var qSeen = new Set();
+      for (var j = 0; j < cv.idx.length; j++) {
+        var col = cv.idx[j];
+        var qv = q.get(col);
+        var diff = (qv === undefined ? 0 : qv) - cv.val[j];
+        d2 += diff * diff;
+        if (qv !== undefined) qSeen.add(col);
+      }
+      q.forEach(function (v, col) { if (!qSeen.has(col)) d2 += v * v; });
+      scored[i] = { i: i, d: d2 };
+    }
+    scored.sort(function (a, b) { return (a.d - b.d) || (a.i - b.i); });
+    return scored.slice(0, pool);
+  }
+
+  // --- BM25 ranking --------------------------------------------------------
+  // LangChain's default preprocessing is text.split() (whitespace runs,
+  // case and punctuation preserved); rank_bm25 BM25Okapi.get_scores sums
+  // over query tokens in order, duplicates included.
+  function bm25Scores(question) {
+    var tokens = question.split(/\s+/).filter(function (s) { return s.length > 0; });
+    var scores = new Float64Array(n);
+    for (var t = 0; t < tokens.length; t++) {
+      var tid = bm25TermIndex.get(tokens[t]);
+      if (tid === undefined) continue;
+      var idfVal = bm25Idf[tid];
+      if (!idfVal) continue;
+      var post = postings[tid];
+      if (!post) continue;
+      for (var j = 0; j < post.length; j += 2) {
+        var ci = post[j], f = post[j + 1];
+        scores[ci] += idfVal * (f * (BM25_K1 + 1)) / (f + bm25Denom[ci]);
+      }
+    }
+    return scores;
+  }
+
+  function bm25Rank(question, pool) {
+    var scores = bm25Scores(question);
+    var order = new Array(n);
+    for (var i = 0; i < n; i++) order[i] = { i: i, s: scores[i] };
+    order.sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); });
+    return order.slice(0, pool);
+  }
+
+  // --- fused retrieval, mirroring LeadCentralRAG.retrieve -----------------
+  function retrieve(question, k) {
+    k = k || 4;
+    var pool = Math.max(k * 3, 10);
+    var vecScores = new Map(); // text -> cosine
+    var vecDocs = new Map();   // text -> chunk index (value overwritten,
+                               // insertion order kept — Python dict semantics)
+    var vecList = vecRank(question, pool);
+    for (var a = 0; a < vecList.length; a++) {
+      var ci = vecList[a].i;
+      var cosine = Math.max(0, Math.min(1, 1 - vecList[a].d / 2));
+      var text = chunks[ci].t;
+      vecScores.set(text, cosine);
+      vecDocs.set(text, ci);
+    }
+    var bm25List = bm25Rank(question, pool);
+
+    var fused = new Map();
+    var ordered = new Map();
+    var rank = 0;
+    vecDocs.forEach(function (chunkIdx, txt) {
+      fused.set(txt, (fused.get(txt) || 0) + 1 / (RRF_C + rank));
+      ordered.set(txt, chunkIdx);
+      rank++;
+    });
+    for (var b = 0; b < bm25List.length; b++) {
+      var bci = bm25List[b].i;
+      var btext = chunks[bci].t;
+      fused.set(btext, (fused.get(btext) || 0) + 1 / (RRF_C + b));
+      if (!ordered.has(btext)) ordered.set(btext, bci);
+    }
+    var entries = Array.from(fused.entries());
+    entries.sort(function (x, y) { return y[1] - x[1]; }); // stable, like Python sorted(reverse=True)
+    var top = entries.slice(0, k);
+    return top.map(function (entry) {
+      var txt = entry[0];
+      var chunk = chunks[ordered.get(txt)];
+      var s = vecScores.has(txt) ? vecScores.get(txt) : 0;
+      return {
+        source: chunk.s,
+        section: chunk.x,
+        score: Math.round(s * 10000) / 10000,
+        text: txt
+      };
+    });
+  }
+
+  // --- answer assembly, mirroring LeadCentralRAG.ask (extractive) --------
+  function ask(question, k) {
+    k = k || 4;
+    var hits = retrieve(question, k);
+    var sources = hits.map(function (h) {
+      return { source: h.source, section: h.section, score: h.score };
+    });
+    if (!hits.length) {
+      return {
+        question: question,
+        mode: "extractive",
+        answer: "No relevant passages were found in the Lead Central corpus.",
+        sources: []
+      };
+    }
+    var lines = [
+      "Extractive mode (no LLM configured) — top matching passages " +
+      "from the Lead Central corpus:\n"
+    ];
+    hits.forEach(function (h, i) {
+      var cite = h.source + (h.section ? " — " + h.section : "");
+      lines.push("[" + (i + 1) + "] (" + cite + ")\n" + h.text + "\n");
+    });
+    return {
+      question: question,
+      mode: "extractive",
+      answer: lines.join("\n"),
+      sources: sources
+    };
+  }
+
+  return {
+    retrieve: retrieve,
+    ask: ask,
+    _queryVector: queryVector,
+    _vecRank: vecRank,
+    _bm25Rank: bm25Rank,
+    _bm25Scores: bm25Scores
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { createEngine: createEngine };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  var statusText = document.getElementById('status-text');
+  var form = document.getElementById('ask-form');
+  var btn = document.getElementById('ask-btn');
+  var input = document.getElementById('q');
+  var result = document.getElementById('result');
+  var resultQ = document.getElementById('result-q');
+  var resultMode = document.getElementById('result-mode');
+  var answerEl = document.getElementById('answer');
+  var sourcesEl = document.getElementById('sources');
+
+  var MODE_TEXT = {
+    extractive: 'Extractive mode — the passages themselves, verbatim, with citations. No text is generated.',
+    generative: 'Generative mode — written from the retrieved passages, with citations.'
+  };
+
+  var engine = null;
+  btn.disabled = true;
+  fetch('ask-data.json').then(function(r){ return r.json(); }).then(function(d){
+    engine = createEngine(d);
+    statusText.textContent = 'corpus ready · ' + d.meta.chunks + ' chunks indexed · mode tfidf';
+    btn.disabled = false;
+  }).catch(function(){
+    statusText.textContent = 'corpus failed to load';
+  });
+
+  /* ---------- markdown renderer (self-contained, no libraries) ---------- */
+  function esc(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function inline(s){
+    var codes = [];
+    s = s.replace(/`([^`\n]+)`/g, function(m, c){ codes.push(c); return '\u0001' + (codes.length - 1) + '\u0002'; });
+    s = esc(s);
+    s = s.replace(/\[(\d{1,2})\]/g, '<sup class="cite"><a href="#src-$1">[$1]</a></sup>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*\w])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '');
+    s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+    s = s.replace(/\u0001(\d+)\u0002/g, function(m, i){ return '<code>' + esc(codes[+i]) + '</code>'; });
+    return s;
+  }
+  function isTableSep(line){
+    return /^\s*\|?[\s:|-]+\|?\s*$/.test(line) && line.indexOf('-') !== -1;
+  }
+  function splitRow(line){
+    var cells = line.trim().replace(/^\||\|$/g, '').split('|');
+    return cells.map(function(c){ return c.trim(); });
+  }
+  function isPipeRow(line){
+    var t = line.trim();
+    return t.charAt(0) === '|' && t.split('|').length >= 4;
+  }
+  function isSepCells(cells){
+    if (!cells.length) return false;
+    for (var j = 0; j < cells.length; j++){ if (!/^:?-+:?$/.test(cells[j])) return false; }
+    return true;
+  }
+  function renderPipeBlock(block){
+    // A table fragment whose separator row was lost in chunking, or whose
+    // rows arrived run together. Rebuild a real table when the column
+    // structure is consistent; otherwise fall back to a stacked list.
+    // Raw pipes are never emitted as paragraph text.
+    var parsed = [];
+    block.forEach(function(l){
+      var cells = splitRow(l);
+      if (cells.length) parsed.push(cells);
+    });
+    if (!parsed.length) return '';
+    var sepIdx = -1;
+    for (var r = 0; r < parsed.length; r++){ if (isSepCells(parsed[r])){ sepIdx = r; break; } }
+    // An over-long row is several rows run together: either back-to-back
+    // (| a | b | | c | d | — an empty cell sits on each row boundary) or
+    // directly concatenated. Split it back into rows of `cols` cells.
+    function expandRow(r, cols){
+      if (cols < 2 || r.length <= cols) return [r];
+      var stream = r;
+      if ((stream.length + 1) % (cols + 1) === 0){
+        var stripped = [], boundaryOk = true;
+        for (var j = 0; j < stream.length; j++){
+          if ((j + 1) % (cols + 1) === 0){ if (stream[j] !== ''){ boundaryOk = false; break; } }
+          else stripped.push(stream[j]);
+        }
+        if (boundaryOk && stripped.length % cols === 0) stream = stripped;
+      }
+      if (stream.length > cols && stream.length % cols === 0){
+        var out = [];
+        for (var q = 0; q < stream.length; q += cols) out.push(stream.slice(q, q + cols));
+        return out;
+      }
+      return [r];
+    }
+    var header = null, rows = [], cols = 0;
+    if (sepIdx !== -1){
+      cols = parsed[sepIdx].length;
+      parsed.forEach(function(r, idx){
+        if (idx === sepIdx) return;
+        if (idx === sepIdx - 1 && r.length === cols){ header = r; return; }
+        expandRow(r, cols).forEach(function(x){ rows.push(x); });
+      });
+    } else {
+      var counts = {}, best = 0, bestN = 0;
+      parsed.forEach(function(r){ counts[r.length] = (counts[r.length] || 0) + 1; });
+      Object.keys(counts).forEach(function(k){
+        if (counts[k] > bestN || (counts[k] === bestN && +k < best)){ best = +k; bestN = counts[k]; }
+      });
+      cols = best;
+      parsed.forEach(function(r){
+        expandRow(r, cols).forEach(function(x){ rows.push(x); });
+      });
+    }
+    var ok = cols >= 2 && rows.length > 0;
+    if (ok){
+      for (var q = 0; q < rows.length; q++){
+        if (rows[q].length === cols) continue;
+        if (rows[q].length < cols){ var c = rows[q].slice(); while (c.length < cols) c.push(''); rows[q] = c; }
+        else { ok = false; break; }
+      }
+    }
+    if (!ok){
+      var items = parsed.filter(function(r){ return !isSepCells(r); }).map(function(r){
+        return '<li>' + r.map(function(c){ return inline(c); }).join(' · ') + '</li>';
+      }).join('');
+      return '<ul>' + items + '</ul>';
+    }
+    var t = '<div class="mdtable"><table class="src">';
+    if (header) t += '<thead><tr>' + header.map(function(c){ return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead>';
+    t += '<tbody>' + rows.map(function(r){
+      return '<tr>' + r.map(function(c){ return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+    return t;
+  }
+  function renderMarkdown(md){
+    var lines = md.replace(/\r\n/g, '\n').split('\n');
+    var out = [], i = 0, para = [], list = null;
+    function flushPara(){
+      if (para.length){ out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; }
+    }
+    function flushList(){
+      if (list){ out.push((list.ordered ? '<ol>' : '<ul>') + list.items.join('') + (list.ordered ? '</ol>' : '</ul>')); list = null; }
+    }
+    function flushAll(){ flushPara(); flushList(); }
+    while (i < lines.length){
+      var line = lines[i];
+      var fence = line.match(/^\s*```/);
+      if (fence){
+        flushAll();
+        var buf = []; i++;
+        while (i < lines.length && !/^\s*```/.test(lines[i])){ buf.push(lines[i]); i++; }
+        i++;
+        out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+      if (/^\s*$/.test(line)){ flushAll(); i++; continue; }
+      var h = line.match(/^\s*(#{1,6})\s+(.*)$/);
+      if (h){ flushAll(); var lvl = Math.min(h[1].length + 1, 6); out.push('<h' + lvl + '>' + inline(h[2]) + '</h' + lvl + '>'); i++; continue; }
+      if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){ flushAll(); out.push('<hr>'); i++; continue; }
+      if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && isTableSep(lines[i + 1])){
+        flushAll();
+        var head = splitRow(line); i += 2;
+        var rows = [];
+        while (i < lines.length && /^\s*\|/.test(lines[i]) && lines[i].trim() !== ''){ rows.push(splitRow(lines[i])); i++; }
+        var t = '<div class="mdtable"><table><thead><tr>' + head.map(function(c){ return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+        rows.forEach(function(r){
+          t += '<tr>' + head.map(function(_, ci){ return '<td>' + inline(r[ci] || '') + '</td>'; }).join('') + '</tr>';
+        });
+        out.push(t + '</tbody></table></div>');
+        continue;
+      }
+      if (isPipeRow(line)){
+        flushAll();
+        var block = [];
+        while (i < lines.length && (isPipeRow(lines[i]) || isTableSep(lines[i]))){ block.push(lines[i]); i++; }
+        out.push(renderPipeBlock(block));
+        continue;
+      }
+      if (/^\s*>/.test(line)){
+        flushAll();
+        var quote = [];
+        while (i < lines.length && /^\s*>/.test(lines[i])){ quote.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
+        out.push('<blockquote>' + renderMarkdown(quote.join('\n')) + '</blockquote>');
+        continue;
+      }
+      var li = line.match(/^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/);
+      if (li){
+        flushPara();
+        var ordered = /\d/.test(li[2]);
+        if (!list || list.ordered !== ordered){ flushList(); list = { ordered: ordered, items: [] }; }
+        var indent = li[1].replace(/\t/g, '  ').length;
+        var cls = indent >= 4 ? ' class="nested2"' : (indent >= 2 ? ' class="nested1"' : '');
+        list.items.push('<li' + cls + '>' + inline(li[3]) + '</li>');
+        i++; continue;
+      }
+      flushList();
+      para.push(line.trim());
+      i++;
+    }
+    flushAll();
+    return out.join('\n');
+  }
+
+  /* ---------- passage parsing & cleanup ---------- */
+  // Extractive passages arrive as "[n] (SOURCE — SECTION)\n<body>". The
+  // section itself can contain parentheses, so the header's closing paren
+  // is found by balancing, not by stopping at the first ')' — stopping
+  // early spills the rest of the header into the body, where it surfaces
+  // as a leading ')' or a '> section tail' line rendered as a blockquote.
+  function parsePart(part){
+    var m = part.match(/^\[(\d{1,2})\] \(/);
+    if (!m) return null;
+    var open = m[0].length - 1, depth = 0, end = -1;
+    for (var i = open; i < part.length; i++){
+      var ch = part.charAt(i);
+      if (ch === '(') depth++;
+      else if (ch === ')'){ depth--; if (depth === 0){ end = i; break; } }
+    }
+    if (end === -1) return null;
+    return { n: +m[1], cite: part.slice(open + 1, end), body: part.slice(end + 1).replace(/^\s+/, '') };
+  }
+  function normPathText(s){
+    return s.replace(/^\s*#+\s*/, '').replace(/^[>\s]+/, '').replace(/^\d{1,3}[.)]\s+/, '')
+      .replace(/[\s)]+$/, '').trim().toLowerCase();
+  }
+  function cleanPassageBody(body, section){
+    var lines = body.split('\n');
+    var targets = [];
+    if (section){
+      targets.push(normPathText(section));
+      section.split('>').forEach(function(seg){ var t = normPathText(seg); if (t) targets.push(t); });
+    }
+    while (lines.length && /^\s*$/.test(lines[0])) lines.shift();
+    // Drop leading lines that merely repeat the section path already shown
+    // in the card header (the body's own heading, or a leftover header
+    // fragment with its trailing ')').
+    var guard = 0;
+    while (lines.length && guard < 3 && targets.length){
+      if (targets.indexOf(normPathText(lines[0])) === -1) break;
+      lines.shift(); guard++;
+      while (lines.length && /^\s*$/.test(lines[0])) lines.shift();
+    }
+    // A passage body never begins with stray punctuation left over from
+    // header stripping.
+    return lines.join('\n').replace(/^[\s)\]};:,]+/, '');
+  }
+
+  /* ---------- answer assembly ---------- */
+  function renderAnswer(data){
+    var sources = data.sources || [];
+    var text = data.answer || '';
+    // Extractive answers open with a mode preamble; the mode is already
+    // stated in the status line and result header, so it is not repeated.
+    text = text.replace(/^Extractive mode \(no LLM configured\)[^\n]*\n+/, '');
+    var parts = text.split(/\n(?=\[\d{1,2}\] \()/);
+    var html = '';
+    if (parts.length > 1 || /^\[\d{1,2}\] \(/.test(parts[0])){
+      parts.forEach(function(part, idx){
+        var parsed = parsePart(part);
+        if (!parsed){ html += '<div class="md">' + renderMarkdown(part) + '</div>'; return; }
+        var n = parsed.n;
+        var src = sources[n - 1] || {};
+        var cite = src.source ? (src.source + (src.section ? ' — ' + src.section : '')) : parsed.cite;
+        html += '<article class="passage" id="passage-' + n + '"><div class="ph">' +
+          '<span class="ref">[' + n + ']</span><span class="cite">' + esc(cite) + '</span></div>' +
+          '<div class="pb md">' + renderMarkdown(cleanPassageBody(parsed.body, src.section || parsed.cite)) + '</div></article>';
+      });
+    } else {
+      html = '<div class="md">' + renderMarkdown(text) + '</div>';
+    }
+    answerEl.innerHTML = html;
+
+    if (sources.length){
+      var rows = sources.map(function(s, i){
+        return '<tr id="src-' + (i + 1) + '"><td class="n">[' + (i + 1) + ']</td><td>' + esc(s.source) +
+          '</td><td>' + esc(s.section || '') + '</td><td class="sc">' + Number(s.score).toFixed(2) + '</td></tr>';
+      }).join('');
+      sourcesEl.innerHTML = '<div class="srchead">SOURCES</div>' +
+        '<table class="src"><thead><tr><th>#</th><th>document</th><th>section</th><th class="sc">score</th></tr></thead><tbody>' +
+        rows + '</tbody></table>';
+    } else {
+      sourcesEl.innerHTML = '';
+    }
+  }
+
+  function ask(question){
+    result.style.display = 'block';
+    resultQ.textContent = question;
+    resultMode.textContent = '';
+    answerEl.innerHTML = '<p class="loading">searching the corpus…</p>';
+    sourcesEl.innerHTML = '';
+    if (!engine){
+      answerEl.innerHTML = '<p class="loading">the corpus is still loading…</p>';
+      return;
+    }
+    // Retrieval runs in this page, over the exported index — the same
+    // TF-IDF + BM25 fusion pipeline as the Python agent.
+    setTimeout(function(){
+      var data = engine.ask(question, 4);
+      resultMode.textContent = MODE_TEXT[data.mode] || ('Mode: ' + data.mode);
+      renderAnswer(data);
+    }, 30);
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var q = input.value.trim();
+    if (q) ask(q);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.examples button'), function(b){
+    b.addEventListener('click', function(){ input.value = b.getAttribute('data-q'); ask(input.value); });
+  });
+})();
+</script>
+</body>
+</html>
