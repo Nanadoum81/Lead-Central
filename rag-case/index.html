@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Central RAG Agent — FDE Case Study: a retrieval layer over Lead Central's own research</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0B0E13; color: #EDF1F5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6; padding: 56px 20px 64px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; text-align: center; }
+  .eyebrow {
+    display: inline-block; color: #14100A; background: #E8A33D;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; padding: 5px 14px; border-radius: 999px; margin-bottom: 22px;
+  }
+  h1 { font-size: clamp(30px, 5.6vw, 48px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; }
+  h1 .accent { color: #E8A33D; }
+  .sub { color: #9AA7B5; font-size: 16px; margin: 16px auto 8px; max-width: 640px; }
+  .live { color: #3FB97F; font-size: 13.5px; font-weight: 600; margin-bottom: 38px; }
+  .live a { color: #3FB97F; }
+  section { margin: 0 auto 54px; max-width: 880px; }
+  h2 { font-size: clamp(21px, 3.4vw, 27px); font-weight: 800; letter-spacing: -0.01em; margin-bottom: 10px; }
+  h2 .accent { color: #E8A33D; }
+  .lead { color: #9AA7B5; font-size: 15.5px; max-width: 680px; margin: 0 auto 26px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 54px; }
+  .metric { background: #141A22; border: 1px solid #232D38; border-radius: 16px; padding: 22px 10px 18px; }
+  .metric .num { font-size: clamp(24px, 4vw, 34px); font-weight: 800; color: #E8A33D; line-height: 1.1; }
+  .metric .num.green { color: #3FB97F; }
+  .metric .lbl { color: #9AA7B5; font-size: 12.5px; margin-top: 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .panel { background: #141A22; border: 1px solid #232D38; border-radius: 20px; padding: 30px 26px 24px; }
+  .panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .panel .note { color: #9AA7B5; font-size: 13.5px; margin-bottom: 18px; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  .qa { text-align: left; display: grid; gap: 12px; }
+  .qa .row { display: flex; justify-content: space-between; gap: 18px; border-bottom: 1px solid #232D38; padding-bottom: 12px; }
+  .qa .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .qa .q { font-size: 14.5px; }
+  .qa .s { color: #E8A33D; font-size: 13.5px; font-weight: 700; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .callout {
+    background: #1D1410; border: 1px solid #4A2E1B; border-radius: 20px;
+    padding: 28px 30px; text-align: center;
+  }
+  .callout h3 { color: #E4572E; font-size: 18px; margin-bottom: 10px; }
+  .callout p { color: #C9BBAE; font-size: 15px; max-width: 640px; margin: 0 auto 10px; }
+  .callout p:last-child { margin-bottom: 0; }
+  .points { display: grid; gap: 14px; text-align: left; }
+  .point { background: #141A22; border: 1px solid #232D38; border-radius: 16px; padding: 20px 24px; display: flex; gap: 16px; }
+  .point .n {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+    background: #E8A33D; color: #14100A; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .point h3 { font-size: 16px; margin-bottom: 3px; }
+  .point p { color: #9AA7B5; font-size: 14.5px; }
+  footer { color: #6E7B89; font-size: 13px; max-width: 680px; margin: 0 auto; }
+  footer p { margin-bottom: 8px; }
+  @media (max-width: 640px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .panel { padding: 22px 14px 16px; }
+    .point { padding: 16px; }
+    .qa .row { flex-direction: column; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="eyebrow">Forward Deployed Engineering — Case Study</span>
+  <h1>Lead Central RAG Agent: 25 research documents,<br><span class="accent">one answerable index</span></h1>
+  <p class="sub">Lead Central&rsquo;s advantage is its research — the verified map of
+  public permit-data feeds and six scoped lead verticals, written up in 25 documents.
+  This agent answers questions from those documents only, cites the document and
+  section behind every answer, and — with no API key — returns the passages it found
+  instead of inventing prose.</p>
+  <p class="live">● Built and tested — <a href="https://github.com/Nanadoum81/LangChain-Rag-Agent">github.com/Nanadoum81/LangChain-Rag-Agent</a></p>
+
+  <div class="metrics">
+    <div class="metric"><div class="num">25</div><div class="lbl">Research documents<br>indexed</div></div>
+    <div class="metric"><div class="num">933</div><div class="lbl">Chunks in the<br>FAISS index</div></div>
+    <div class="metric"><div class="num">21</div><div class="lbl">Tests in the suite<br>all key-free</div></div>
+    <div class="metric"><div class="num green">20 / 21</div><div class="lbl">Passing — 1 failure<br>documented below</div></div>
+  </div>
+
+  <section>
+    <h2>The <span class="accent">problem</span></h2>
+    <p class="lead">Twenty-five documents is too many to re-read every time a question
+    comes up — and too valuable to answer from memory. A general-purpose chatbot asked
+    about Connecticut permit data answers from general knowledge: plausibly,
+    confidently, and with no way to check it against the research that was actually
+    done. This agent answers from the documents, with citations — or, when no language
+    model is available, it returns the passages themselves.</p>
+  </section>
+
+  <section>
+    <h2>The <span class="accent">pipeline</span></h2>
+    <p class="lead">Load, chunk, embed, store, retrieve, answer. Two interfaces: a CLI and an HTTP server.</p>
+    <div class="panel">
+      <svg class="chart" viewBox="0 0 760 448" role="img" aria-label="RAG pipeline flow: load, chunk, embed, store, retrieve, answer">
+        <!-- stage boxes: x=100 w=560 h=52, arrows between -->
+        <g font-family="inherit">
+          <rect x="100" y="0" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
+          <text x="380" y="24" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">1 · LOAD</text>
+          <text x="380" y="43" text-anchor="middle" fill="#9AA7B5" font-size="12.5">25 documents — feed maps, regional research, vertical scopes</text>
+          <rect x="100" y="76" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
+          <text x="380" y="100" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">2 · CHUNK</text>
+          <text x="380" y="119" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Split on headers first — each chunk keeps its section for the citation</text>
+          <rect x="100" y="152" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
+          <text x="380" y="176" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">3 · EMBED</text>
+          <text x="380" y="195" text-anchor="middle" fill="#9AA7B5" font-size="12.5">TF-IDF with no key, OpenAI embeddings with one — interchangeable</text>
+          <rect x="100" y="228" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
+          <text x="380" y="252" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">4 · STORE</text>
+          <text x="380" y="271" text-anchor="middle" fill="#9AA7B5" font-size="12.5">FAISS index persisted to disk — 933 chunks in the current build</text>
+          <rect x="100" y="304" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
+          <text x="380" y="328" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">5 · RETRIEVE</text>
+          <text x="380" y="347" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Hybrid: vector ranking + BM25, fused with Reciprocal Rank Fusion</text>
+          <rect x="100" y="380" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
+          <text x="380" y="404" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">6 · ANSWER</text>
+          <text x="380" y="423" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Generative with an LLM, extractive without — citations either way</text>
+          <g stroke="#E8A33D" stroke-width="2.5">
+            <line x1="380" y1="54" x2="380" y2="70"/><line x1="380" y1="130" x2="380" y2="146"/>
+            <line x1="380" y1="206" x2="380" y2="222"/><line x1="380" y1="282" x2="380" y2="298"/>
+            <line x1="380" y1="358" x2="380" y2="374"/>
+          </g>
+          <g fill="#E8A33D">
+            <path d="M374 66 L386 66 L380 76 Z"/><path d="M374 142 L386 142 L380 152 Z"/>
+            <path d="M374 218 L386 218 L380 228 Z"/><path d="M374 294 L386 294 L380 304 Z"/>
+            <path d="M374 370 L386 370 L380 380 Z"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>The corpus, <span class="accent">by group</span></h2>
+    <p class="lead">Lead Central&rsquo;s own documents, bundled so the agent is
+    self-contained — and sanitized before indexing: monetary figures, emails, and
+    phone numbers replaced with placeholders. Research knowledge only — no pricing,
+    no credentials, no lead records.</p>
+    <div class="panel">
+      <svg class="chart" viewBox="0 0 760 220" role="img" aria-label="Corpus documents by group">
+        <g font-size="13.5">
+          <!-- rows: label x 0..140 right-aligned, bar x=150, value after bar. Scale: 13 docs -> 520px -->
+          <text x="140" y="21" text-anchor="end" fill="#EDF1F5">Regional research</text>
+          <rect x="150" y="6" width="520" height="20" rx="5" fill="#E8A33D"/><text x="678" y="21" fill="#EDF1F5" font-weight="700">13</text>
+          <text x="140" y="57" text-anchor="end" fill="#EDF1F5">Vertical scopes</text>
+          <rect x="150" y="42" width="280" height="20" rx="5" fill="#E8A33D"/><text x="438" y="57" fill="#EDF1F5" font-weight="700">7</text>
+          <text x="140" y="93" text-anchor="end" fill="#EDF1F5">Feed maps</text>
+          <rect x="150" y="78" width="80" height="20" rx="5" fill="#E8A33D"/><text x="238" y="93" fill="#EDF1F5" font-weight="700">2</text>
+          <text x="140" y="129" text-anchor="end" fill="#EDF1F5">Auto-vertical map</text>
+          <rect x="150" y="114" width="40" height="20" rx="5" fill="#E8A33D"/><text x="198" y="129" fill="#EDF1F5" font-weight="700">1</text>
+          <text x="140" y="165" text-anchor="end" fill="#EDF1F5">CT expansion plan</text>
+          <rect x="150" y="150" width="40" height="20" rx="5" fill="#E8A33D"/><text x="198" y="165" fill="#EDF1F5" font-weight="700">1</text>
+          <text x="140" y="201" text-anchor="end" fill="#EDF1F5">Product overview</text>
+          <rect x="150" y="186" width="40" height="20" rx="5" fill="#E8A33D"/><text x="198" y="201" fill="#EDF1F5" font-weight="700">1</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Five questions, <span class="accent">five sources</span></h2>
+    <p class="lead">The test suite asserts these against the bundled corpus: the
+    document that actually contains the answer must be the document the agent
+    retrieves — for these five, at rank #1.</p>
+    <div class="panel">
+      <div class="qa">
+        <div class="row"><span class="q">Which states have no public permit feed available?</span><span class="s">NATIONAL-FEED-SCAN.md</span></div>
+        <div class="row"><span class="q">What permit data feed covers Hartford, Connecticut?</span><span class="s">research-ct.md</span></div>
+        <div class="row"><span class="q">How does the trucking vertical find brand-new motor carriers to sell as leads?</span><span class="s">vertical-trucking-motor-carriers.md</span></div>
+        <div class="row"><span class="q">Which permit feeds exist in Texas and Oklahoma?</span><span class="s">national-texas-oklahoma.md</span></div>
+        <div class="row"><span class="q">How would Lead Central expand into the auto vertical?</span><span class="s">AUTO-VERTICAL-FEED-MAP.md</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="callout">
+      <h3>The manifest that outranked its own document</h3>
+      <p>One of the 21 tests is red, and it is staying in this write-up. Asked through
+      the HTTP server, &ldquo;What is Lead Central and what businesses are under
+      it?&rdquo; returns <strong>SOURCES.md</strong> as the top citation — the
+      corpus&rsquo;s own manifest, which describes the overview document in almost
+      the question&rsquo;s exact words, outranking the document it describes. The
+      manifest was indexed as content; it is not content.</p>
+      <p>The correct document is still in the results — answers remain sourced — but
+      the flagship citation is wrong, and the suite says so. The rule that came out
+      of it: <strong>meta-documents about a corpus do not belong in the corpus.</strong>
+      The fix is one loader change and a rebuild; until it lands, the failure stays
+      visible rather than being asserted away.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Second mode: <span class="accent">the OpenAI backend</span></h2>
+    <p class="lead">The same architecture runs against a second backend to prove the
+    design is not welded to the fallback. Set <em>OPENAI_API_KEY</em> and embeddings
+    swap to text-embedding-3-small and answering to gpt-4o-mini, grounded in the same
+    retrieved passages. Stated plainly: the generative mode is implemented and wired,
+    but the verified run behind this page is the key-free TF-IDF mode — no claim here
+    depends on the OpenAI path having been exercised.</p>
+    <div class="metrics" style="grid-template-columns:repeat(3,1fr);margin-bottom:26px;">
+      <div class="metric"><div class="num">1</div><div class="lbl">Environment variable<br>to switch backends</div></div>
+      <div class="metric"><div class="num">0</div><div class="lbl">Pipeline stages<br>changed by the swap</div></div>
+      <div class="metric"><div class="num">2</div><div class="lbl">Answering modes<br>generative / extractive</div></div>
+    </div>
+    <div class="panel">
+      <h3>Known limit, stated plainly</h3>
+      <p class="note" style="margin-bottom:0;">In TF-IDF mode, a fact buried in a single row of a very large table
+      (one city&rsquo;s row inside a 25-city regional table) can rank below prose chunks that repeat the
+      question&rsquo;s generic terms — retrieval is lexical, not semantic. The hybrid BM25 fusion narrows
+      this; the OpenAI embedding mode is the designed answer to it. One operational caveat: rebuild the
+      index when the backend changes — the persisted FAISS index holds vectors from whichever backend built it.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What an FDE reader should <span class="accent">take from this</span></h2>
+    <div class="points">
+      <div class="point"><div class="n">1</div><div><h3>Retrieval is the product</h3>
+        <p>Not the language model — in the verified configuration there isn&rsquo;t one. It&rsquo;s 25 documents of real research behaving like one answerable source, every answer traceable to its document and section.</p></div></div>
+      <div class="point"><div class="n">2</div><div><h3>Built means tested — key-free</h3>
+        <p>21 tests assert the document containing the answer is the document retrieved, with rank-#1 assertions for five flagship questions. They run anywhere: no API key, no network.</p></div></div>
+      <div class="point"><div class="n">3</div><div><h3>Failure handling you can point to</h3>
+        <p>A fallback mode where fabrication is impossible by construction, and a failing test that names a real retrieval defect — documented above, not asserted away.</p></div></div>
+      <div class="point"><div class="n">4</div><div><h3>The architecture ports</h3>
+        <p>A second backend is one environment variable and an index rebuild; the corpus is one folder, so pointing the pipeline at another business&rsquo;s documents is a corpus swap, not a rewrite.</p></div></div>
+      <div class="point"><div class="n">5</div><div><h3>Limits are documented, not hidden</h3>
+        <p>One red test, lexical retrieval&rsquo;s weakness on single-row table facts, a generative mode implemented but unverified in this run, and an agent that runs locally rather than on a production host. The seams are written down.</p></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built for Lead Central by Emmanuel Nanadoum, Blair Digital Studios —
+    architected, directed, and operated by him, with AI-assisted development.
+    FDE proof work (Build 8 of the FDE sprint) for a pre-revenue product.
+    All figures verified from the project&rsquo;s own files (README, index
+    metadata, corpus) and a pytest run executed Jan 1, 2027: 20 of 21 passing.</p>
+    <p>This page is fully self-contained — no external scripts, fonts, or images.</p>
+  </footer>
+
+</div>
+</body>
+</html>
