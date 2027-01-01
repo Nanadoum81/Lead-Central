@@ -1,269 +1,1069 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lead Central RAG Agent — FDE Case Study: a retrieval layer over Lead Central's own research</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Lead Central RAG Agent: Forward Deployed Engineering case study by Emmanuel Nanadoum</title>
+<link rel="canonical" href="https://leadcentralaz.com/rag-case/">
+<link rel="icon" href="/favicon.ico?v=20261231-v2" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261231-v2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261231-v2">
+<link rel="manifest" href="/site.webmanifest?v=20261231-v2">
+<meta name="description" content="Lead Central RAG Agent: a LangChain retrieval layer over Lead Central's own 25 research documents, 933 chunks, hybrid FAISS and BM25 retrieval, cited answers, no API key required. Architected, directed and operated by Emmanuel Nanadoum with AI-assisted development.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lead Central">
+<meta property="og:title" content="Lead Central RAG Agent: the research, answerable, logged end to end.">
+<meta property="og:description" content="Forward Deployed Engineering case study by Emmanuel Nanadoum, Founder, Lead Central: a retrieval layer over Lead Central's own research, 25 documents, 933 chunks, 20 of 21 tests passing.">
+<meta property="og:url" content="https://leadcentralaz.com/rag-case/">
+<meta property="og:image" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
+<meta property="og:image:secure_url" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lead Central engineering log by Emmanuel Nanadoum">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lead Central RAG Agent: the research, answerable, logged end to end.">
+<meta name="twitter:description" content="Forward Deployed Engineering case study by Emmanuel Nanadoum, Founder, Lead Central: a retrieval layer over Lead Central's own research, 25 documents, 933 chunks, 20 of 21 tests passing.">
+<meta name="twitter:image" content="https://leadcentralaz.com/case-study/assets/lead-central-og-v2.png">
+<meta name="twitter:image:alt" content="Lead Central engineering log by Emmanuel Nanadoum">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #0B0E13; color: #EDF1F5;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.6; padding: 56px 20px 64px;
-  }
-  .wrap { max-width: 880px; margin: 0 auto; text-align: center; }
-  .eyebrow {
-    display: inline-block; color: #14100A; background: #E8A33D;
-    font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
-    text-transform: uppercase; padding: 5px 14px; border-radius: 999px; margin-bottom: 22px;
-  }
-  h1 { font-size: clamp(30px, 5.6vw, 48px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; }
-  h1 .accent { color: #E8A33D; }
-  .sub { color: #9AA7B5; font-size: 16px; margin: 16px auto 8px; max-width: 640px; }
-  .live { color: #3FB97F; font-size: 13.5px; font-weight: 600; margin-bottom: 38px; }
-  .live a { color: #3FB97F; }
-  section { margin: 0 auto 54px; max-width: 880px; }
-  h2 { font-size: clamp(21px, 3.4vw, 27px); font-weight: 800; letter-spacing: -0.01em; margin-bottom: 10px; }
-  h2 .accent { color: #E8A33D; }
-  .lead { color: #9AA7B5; font-size: 15.5px; max-width: 680px; margin: 0 auto 26px; }
-  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 54px; }
-  .metric { background: #141A22; border: 1px solid #232D38; border-radius: 16px; padding: 22px 10px 18px; }
-  .metric .num { font-size: clamp(24px, 4vw, 34px); font-weight: 800; color: #E8A33D; line-height: 1.1; }
-  .metric .num.green { color: #3FB97F; }
-  .metric .lbl { color: #9AA7B5; font-size: 12.5px; margin-top: 6px; letter-spacing: 0.04em; text-transform: uppercase; }
-  .panel { background: #141A22; border: 1px solid #232D38; border-radius: 20px; padding: 30px 26px 24px; }
-  .panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-  .panel .note { color: #9AA7B5; font-size: 13.5px; margin-bottom: 18px; }
-  svg.chart { width: 100%; height: auto; display: block; }
-  .callout {
-    background: #1D1410; border: 1px solid #4A2E1B; border-radius: 20px;
-    padding: 28px 30px; text-align: center;
-  }
-  .callout h3 { color: #E4572E; font-size: 18px; margin-bottom: 10px; }
-  .callout p { color: #C9BBAE; font-size: 15px; max-width: 640px; margin: 0 auto 10px; }
-  .callout p:last-child { margin-bottom: 0; }
-  .points { display: grid; gap: 14px; text-align: left; }
-  .point { background: #141A22; border: 1px solid #232D38; border-radius: 16px; padding: 20px 24px; display: flex; gap: 16px; }
-  .point .n {
-    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
-    background: #E8A33D; color: #14100A; font-weight: 800; font-size: 16px;
-    display: flex; align-items: center; justify-content: center; margin-top: 2px;
-  }
-  .point h3 { font-size: 16px; margin-bottom: 3px; }
-  .point p { color: #9AA7B5; font-size: 14.5px; }
-  footer { color: #6E7B89; font-size: 13px; max-width: 680px; margin: 0 auto; }
-  footer p { margin-bottom: 8px; }
-  @media (max-width: 640px) {
-    .metrics { grid-template-columns: repeat(2, 1fr); }
-    .panel { padding: 22px 14px 16px; }
-    .point { padding: 16px; }
-  }
+:root{--bg:#EEEEEC;--panel:#F8F8F7;--ink:#111;--line:#CFCFCB;--line2:#E1E1DD;--mut:#5F5F5B;--ok:#1E7A3C;--err:#B3261E;--term:#151515}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6}
+img{max-width:100%;display:block;height:auto}
+a{color:var(--ink)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+.wrap{width:min(1180px,100% - 56px);margin:0 auto}
+
+.bar{border-bottom:1px solid var(--ink);background:var(--bg)}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.04em}
+.bar .l{display:flex;gap:18px;align-items:center}
+.bar .tag{background:var(--ink);color:#fff;padding:2px 8px}
+.bar nav{display:flex;gap:18px}
+.bar nav a{text-decoration:none;color:var(--mut)}
+.bar nav a:hover{color:var(--ink)}
+
+.hero{padding:64px 0 40px}
+.kicker{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mut);letter-spacing:.06em}
+h1{font-size:clamp(34px,4.6vw,58px);line-height:1.05;letter-spacing:-.025em;font-weight:600;margin:14px 0 0;max-width:900px}
+.sub{max-width:720px;color:#333;font-size:18px;margin:20px 0 0}
+.sub b{font-weight:600}
+
+.hero-grid{display:grid;grid-template-columns:1.08fr 1fr;gap:22px;margin-top:44px;align-items:stretch}
+.term{background:var(--term);color:#D6D6D2;border-radius:6px;overflow:hidden;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.75;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.term .th{display:flex;justify-content:space-between;background:#242424;color:#A8A8A4;padding:8px 14px;font-size:12px;border-bottom:1px solid #333}
+.term pre{margin:0;padding:16px 16px 18px;white-space:pre;overflow-x:auto;font:inherit}
+.term .c{color:#7E7E7A}
+.term .e{color:#FF6B61}
+.term .w{color:#F2C14E}
+.term .o{color:#6FD08C}
+.term .d{color:#8FB8E8}
+.note{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);margin-top:10px}
+
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px 12px;display:flex;flex-direction:column}
+.diagram .dh{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:8px}
+.diagram svg{width:100%;height:auto;flex:1}
+.diagram .df{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}
+
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:44px}
+.facts > div{padding:16px 18px;border-left:1px solid var(--line)}
+.facts > div:first-child{border-left:0;padding-left:0}
+.facts .n{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:500;letter-spacing:-.02em}
+.facts .l{font-size:13.5px;color:var(--mut);margin-top:2px}
+
+section{padding:84px 0 0}
+.shead{display:grid;grid-template-columns:180px 1fr;gap:24px;border-top:1px solid var(--ink);padding-top:18px;margin-bottom:30px}
+.shead .no{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--mut);padding-top:8px}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:600}
+.shead p{margin:10px 0 0;color:#333;max-width:680px}
+.body{margin-left:204px}
+p{margin:0 0 16px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.src{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:13px}
+.src th{text-align:left;font-weight:500;color:var(--mut);border-bottom:1px solid var(--ink);padding:6px 8px 6px 0}
+.src td{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}
+.src .ok{color:var(--ok)}
+.src .err{color:var(--err)}
+
+.story{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;padding:34px 0;border-top:1px solid var(--line)}
+.story:first-child{border-top:0;padding-top:0}
+.story h3{font-size:24px;margin:0 0 12px;letter-spacing:-.015em;font-weight:600}
+.story h3 span{font-family:'IBM Plex Mono',monospace;font-weight:500;margin-right:10px}
+.story.flip .txt{order:2}
+figure{margin:0}
+.shot{border:1px solid var(--line);background:#fff;border-radius:4px;overflow:hidden}
+.shot img{width:100%}
+figcaption{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);margin-top:8px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:4px}
+.panel .ph{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);padding:8px 12px;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between}
+.trend{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 12px 14px;gap:8px}
+.trend > div{text-align:center;border-left:1px solid var(--line2)}
+.trend > div:first-child{border-left:0}
+.trend .n{font-family:'IBM Plex Mono',monospace;font-size:30px}
+.trend .z .n{color:var(--err)}
+.trend .l{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;justify-content:space-around;height:90px;padding:0 18px 0;gap:8px}
+.bars i{display:block;width:100%;max-width:54px;background:#2A2A2A}
+.bars .z{background:var(--err);height:3px!important}
+
+.stages{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);background:var(--panel)}
+.stages > div{padding:16px 14px;border-left:1px solid var(--line2)}
+.stages > div:first-child{border-left:0}
+.stages .i{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mut)}
+.stages .s{font-weight:600;margin-top:4px}
+.stages .d{font-size:13.5px;color:#444;margin-top:4px}
+
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.exp{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.exp > div{padding:20px 18px;border-left:1px solid var(--line)}
+.exp > div:first-child{border-left:0;padding-left:0}
+.exp .n{font-family:'IBM Plex Mono',monospace;font-size:34px;letter-spacing:-.02em}
+.exp .l{font-size:14px;color:#333;margin-top:4px}
+
+.skills{width:100%;border-collapse:collapse}
+.skills td{border-bottom:1px solid var(--line);padding:12px 10px 12px 0;vertical-align:top}
+.skills td:first-child{font-family:'IBM Plex Mono',monospace;font-size:13px;width:210px;color:var(--ink)}
+.skills tr:first-child td{border-top:1px solid var(--ink)}
+
+.close{margin-top:84px;border-top:1px solid var(--ink);padding:36px 0 56px}
+.close .wrap2{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end}
+.links{display:flex;flex-direction:column;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.links a{text-decoration:none;border-bottom:1px solid var(--ink);width:max-content}
+.foot{border-top:1px solid var(--line);padding:14px 0;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut)}
+.foot .wrap{display:flex;justify-content:space-between}
+
+@media (max-width:900px){
+  .hero-grid,.two,.story{grid-template-columns:1fr}
+  .story.flip .txt{order:0}
+  .body{margin-left:0}
+  .shead{grid-template-columns:1fr;gap:4px}
+  .stages{grid-template-columns:repeat(3,1fr)}
+  .stages > div:nth-child(4){border-left:0}
+  .stages > div:nth-child(n+4){border-top:1px solid var(--line2)}
+  .gal{grid-template-columns:1fr}
+  .exp{grid-template-columns:repeat(2,1fr)}
+  .exp > div:nth-child(3){border-left:0;padding-left:0}
+  .exp > div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 36px)}
+  .bar nav{display:none}
+  .hero{padding:40px 0 28px}
+  section{padding-top:60px}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .facts > div:nth-child(3){border-left:0;padding-left:0}
+  .facts > div:nth-child(n+3){border-top:1px solid var(--line)}
+  .facts > div{padding:14px 12px}
+  .term{font-size:11.5px}
+  .stages{grid-template-columns:repeat(2,1fr)}
+  .stages > div:nth-child(odd){border-left:0}
+  .stages > div:nth-child(n+3){border-top:1px solid var(--line2)}
+  .skills td:first-child{width:120px}
+  .close .wrap2{grid-template-columns:1fr}
+}
+
+.build{margin-top:36px;border-top:1px solid var(--ink)}
+.build > div{display:grid;grid-template-columns:44px 190px 1fr 280px;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.build .i{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut)}
+.build .k{font-weight:600}
+.build .v{color:#333;font-size:15px}
+.build .tool{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);text-align:right}
+@media (max-width:900px){.build > div{grid-template-columns:36px 1fr}.build .v,.build .tool{grid-column:2;text-align:left}}
+
+.hero-grid>*,.term,.diagram,.two>*,.story>*{min-width:0}
+@media (max-width:640px){.term pre{white-space:pre-wrap;padding-left:12px;padding-right:10px;font-size:10.5px;overflow-x:hidden}}
+.runlog .c{display:block}
+.runlog .ln{display:grid;grid-template-columns:8ch 12.5ch minmax(0,1fr)}
+.runlog .body{display:contents}
+.term .th{gap:12px}
+@media (max-width:640px){
+.term .runlog{font-size:11.5px;line-height:1.65}
+.runlog .ln{grid-template-columns:7ch minmax(0,1fr);column-gap:6px;padding:4px 0;white-space:normal}
+.runlog .body{display:block;min-width:0}
+.runlog .body .d::after{content:" "}
+.term .th{font-size:10.5px;padding:8px 12px}
+.term .th span,.diagram .dh span{white-space:nowrap}
+.diagram .dh{gap:10px;font-size:10.5px}
+}
+
+.lc{width:auto;max-width:100%;object-fit:contain;flex-shrink:0}
+.bar .wrap{padding:14px 0}
+.bar-brand{display:flex;align-items:center;text-decoration:none}
+.lc-bar{height:36px}
+.bar-kind{border-left:1px solid var(--line);padding-left:18px;color:var(--mut)}
+.hero-byline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lc-hero{height:25px;padding-right:0}
+.hero-byline>span{border-left:1px solid var(--line);padding-left:14px}
+.product-head{grid-template-columns:180px 1fr auto;align-items:start}
+.lc-product{height:34px;margin-top:5px}
+.foot{padding:24px 0}
+.foot .wrap{align-items:center;gap:16px}
+.foot-brand{display:flex;align-items:center;gap:20px}
+.lc-foot{height:30px}
+@media(max-width:900px){
+ .product-head{grid-template-columns:1fr auto;align-items:center}
+ .product-head>.no{grid-column:1;grid-row:1}
+ .product-head>.lc-product{grid-column:2;grid-row:1;margin:0 0 10px}
+ .product-head>div:not(.no){grid-column:1/-1;grid-row:2}
+}
+@media(max-width:600px){
+ .bar .wrap{padding:12px 0}
+ .bar .l{gap:12px}
+ .lc-bar{height:29px}
+ .bar-kind{padding-left:12px;font-size:11px}
+ .hero-byline{gap:10px;font-size:11.5px;letter-spacing:.025em}
+ .lc-hero{height:23px}
+ .hero-byline>span{border-left:0;padding-left:0;flex-basis:100%}
+ .lc-product{height:26px}
+ .foot .wrap{flex-direction:column;align-items:flex-start}
+ .foot-brand{flex-direction:column;align-items:flex-start;gap:12px}
+ .lc-foot{height:28px}
+}
+
+/* Final layout polish */
+h1,h2,h3{text-wrap:balance;overflow-wrap:normal}
+p,figcaption,.facts .l,.exp .l,.stages .d,.build .v,.build .tool,.note{text-wrap:pretty}
+body{overflow-wrap:normal}
+section{padding-top:80px}
+.shead{margin-bottom:32px}
+.two>*,figure,.gal>*,.build>div>*{min-width:0}
+.txt>p:last-child,.two>div>p:last-child{margin-bottom:0}
+
+.facts > div{padding:20px 20px;display:flex;flex-direction:column;gap:6px}
+.facts > div:first-child{padding-left:0}
+.facts > div:last-child{padding-right:0}
+.facts .n,.facts .l{margin:0;padding:0;border:0}
+.facts .n{line-height:1.2}
+.facts .l{line-height:1.45}
+
+.exp > div{padding:24px 20px;display:flex;flex-direction:column;gap:8px}
+.exp > div:first-child{padding-left:0}
+.exp > div:last-child{padding-right:0}
+.exp .n,.exp .l{margin:0;padding:0;border:0}
+.exp .n{line-height:1.2}
+.exp .l{line-height:1.5}
+
+.stages > div{display:flex;flex-direction:column;padding:18px 14px}
+.stages .i,.stages .s,.stages .d{padding:0;border:0}
+.stages .i{line-height:1.4}
+.stages .s{margin-top:18px;line-height:1.3}
+.stages .d{margin-top:10px;line-height:1.45}
+
+.trend{padding:16px 12px 16px;gap:0}
+.trend > div{text-align:center;border-left:1px solid var(--line2);padding:0 4px}
+.trend > div:first-child{border-left:0}
+.trend .n,.trend .l{border:0;padding:0;text-align:center;margin:0}
+.trend .n{line-height:1.2}
+.trend .l{margin-top:4px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;justify-items:center;gap:0;padding:90px 12px 0;height:auto}
+.bars i{justify-self:center}
+
+#problem .src th:first-child,#problem .src td:first-child{width:112px}
+#system .src th:nth-child(2),#system .src td:nth-child(2){font-variant-numeric:tabular-nums}
+#system .src th,#system .src td{padding-right:12px}
+#stack .two > table{align-self:start}
+.src td,#stack .build .v{text-wrap:pretty}
+.skills td:last-child{text-wrap:pretty}
+
+.hero-grid{gap:22px}
+.hero-grid > div:first-child{display:flex;flex-direction:column}
+.hero-grid .term:has(.runlog){flex:1}
+.runlog .c{margin-bottom:4px}
+.diagram{padding:0;overflow:hidden}
+.diagram .dh{padding:8px 14px;margin:0;min-height:34px;align-items:center;background:#F0F0ED}
+.diagram svg{padding:12px 12px 8px;min-height:0}
+.diagram .df{padding:10px 14px;border-top:1px dashed var(--line);line-height:1.5}
+.note{line-height:1.5}
+
+.story{align-items:start}
+.story:last-of-type{padding-bottom:34px}
+.decision{white-space:normal}
+.decision-row{display:grid;grid-template-columns:21ch minmax(0,1fr);column-gap:8px}
+#incident pre.decision{padding:16px}
+
+.shot{display:block;background:#fff;line-height:0}
+.shot img{width:100%;height:auto;object-fit:fill}
+a.live-shot{transition:border-color .15s,box-shadow .15s}
+a.live-shot:hover{border-color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+a:focus-visible{outline:2px solid #174EA6;outline-offset:3px}
+.live-caption{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 12px;flex-wrap:wrap;line-height:1.5;margin-top:10px}
+.live-cue{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;margin-left:auto;font-weight:500}
+
+.gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px;align-items:stretch}
+.gal > figure{min-width:0}
+.gal > figure:nth-child(3){grid-column:2;grid-row:2}
+.product-note{grid-column:1;grid-row:2;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:32px;display:flex;flex-direction:column;justify-content:center;align-self:start}
+/* matched by the grid below */
+.gal{display:grid}
+.product-note{align-self:stretch;margin-bottom:31px}
+.product-note .i{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);margin-bottom:16px}
+.product-note h3{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 18px;font-weight:600}
+.product-note p{color:#333;margin:0 0 26px}
+.product-links{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.product-links a{font-family:'IBM Plex Mono',monospace;font-size:13px;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line)}
+
+.section-end{display:grid;grid-template-columns:140px minmax(0,1fr);gap:20px;margin-top:32px;padding:16px 0 0;border-top:1px solid var(--line);align-items:baseline}
+.section-end>span{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mut);line-height:1.5}
+.section-end>p{margin:0;font-size:14px;line-height:1.5;color:#333}
+
+.build{margin-top:36px}
+.build .tool{line-height:1.6}
+#stack .term pre{font-size:12px;line-height:1.7}
+#stack .two{align-items:start}
+
+.close{margin-top:80px;border-top:0;padding:0 0 64px}
+.close-head{border-top:1px solid var(--ink);padding-top:18px;margin-bottom:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--mut)}
+.close-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:end}
+.close-layout h2{max-width:720px}
+.close-layout p{max-width:640px;margin:14px 0 0;color:#333}
+.links{gap:10px}
+
+.foot{background:#151515;color:#E8E8E3;border:0;padding:52px 0 24px}
+.foot a{color:#F4F4EF;text-decoration:none}
+.foot a:hover{text-decoration:underline;text-underline-offset:3px}
+.foot .wrap{display:block}
+.footer-main{display:grid;grid-template-columns:1.25fr 1.35fr .85fr;gap:40px;padding-bottom:40px}
+.lc-foot{height:44px}
+.footer-intro .footer-desc{margin:20px 0 28px;color:#E8E8E3;font-size:16px;line-height:1.5}
+.footer-author{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4}
+.footer-author strong{font-size:15px;font-weight:500;color:#fff}
+.footer-author span{color:#B8B8B1}
+.footer-nav{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.footer-nav>div{display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:14px;line-height:1.4}
+.footer-label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#B8B8B1;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;line-height:1.4}
+.footer-contact p{font-size:14px;line-height:1.55;color:#D6D6D0;margin:18px 0 20px}
+.footer-contact .footer-label{margin:0}
+.foot .footer-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;background:#F4F4EF;color:#111;padding:12px 16px;border-radius:4px;font-size:14px;font-weight:600;line-height:1.3}
+.foot .footer-cta:hover{background:#fff;text-decoration:none}
+.footer-stack{display:flex;gap:20px;border-top:1px solid #3B3B38;padding:18px 0;font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.6;color:#C5C5BE}
+.footer-stack>span:first-child{color:#fff;flex:none}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #3B3B38;padding-top:18px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#B8B8B1}
+.foot a:focus-visible{outline-color:#fff}
+
+@media(max-width:1100px){
+ .footer-main{grid-template-columns:1fr 1fr}
+ .footer-contact{grid-column:1/-1}
+}
+@media(max-width:900px){
+ .section-end{grid-template-columns:120px minmax(0,1fr)}
+}
+@media(max-width:640px){
+ .hero-byline{display:flex;gap:8px;align-items:center}
+ .hero-byline>span{flex:1;font-size:10.5px;letter-spacing:0;line-height:1.4;border-left:1px solid var(--line);padding-left:10px}
+}
+@media(max-width:600px){
+ section{padding-top:56px}
+ .shead{margin-bottom:24px;padding-top:16px}
+ .shead .no{padding-top:0}
+ .shead p{margin-top:10px}
+ h1{font-size:36px;line-height:1.08}
+ h2{font-size:28px;line-height:1.15}
+ .sub{font-size:16px}
+ .hero{padding:32px 0 28px}
+ .hero-grid{margin-top:28px;gap:20px}
+ .hero-byline{display:block;font-size:11px;letter-spacing:0}
+ .hero-byline .lc-hero{margin-bottom:10px}
+ .hero-byline>span{display:block;border:0;padding:0;font-size:11px;line-height:1.5}
+ 
+ .facts{margin-top:28px}
+ .facts > div,.facts > div:first-child,.facts > div:last-child{padding:16px 12px;border-left:0;border-top:0}
+ .facts > div:nth-child(odd){padding-left:0}
+ .facts > div:nth-child(even){border-left:1px solid var(--line)}
+ .facts > div:nth-child(n+3){border-top:1px solid var(--line)}
+ .exp > div,.exp > div:first-child,.exp > div:last-child{padding:18px 12px;border-left:0;border-top:0}
+ .exp > div:nth-child(odd){padding-left:0}
+ .exp > div:nth-child(even){border-left:1px solid var(--line)}
+ .exp > div:nth-child(n+3){border-top:1px solid var(--line)}
+ .exp .n{font-size:30px}
+ .facts .n{font-size:28px}
+
+ .stages > div{padding:16px 12px;border-left:0;border-top:0}
+ .stages > div:nth-child(even){border-left:1px solid var(--line2)}
+ .stages > div:nth-child(n+3){border-top:1px solid var(--line2)}
+ .stages .s{margin-top:8px}
+ .stages .d{margin-top:6px}
+ .two{gap:28px}
+
+ .src{font-size:12px}
+ .src th,.src td{padding:9px 8px 9px 0;line-height:1.45}
+ .src th:last-child,.src td:last-child{padding-right:0}
+ #problem .src th:first-child,#problem .src td:first-child{width:108px}
+ #system .src{table-layout:fixed}
+ #system .src th:nth-child(1),#system .src td:nth-child(1){width:39%}
+ #system .src th:nth-child(2),#system .src td:nth-child(2){width:21%}
+ #stack .two > table{width:100%}
+ #stack .two > table td:first-child,#stack .two > table th:first-child{width:34%}
+ .skills td:first-child{width:132px;font-size:12px}
+ .skills td:last-child{font-size:15px;line-height:1.5}
+
+ .story,.story:last-of-type{padding:28px 0;gap:20px}
+ .story:first-child{padding-top:0}
+ .panel .ph{gap:12px;align-items:center;font-size:11px}
+ .trend .n{font-size:28px}
+ .term .runlog{font-size:10.5px;line-height:1.6;padding:14px 12px}
+ .runlog .ln{grid-template-columns:6ch minmax(0,1fr);column-gap:10px;padding:3px 0}
+ .runlog .c{margin-bottom:6px}
+ .term .th{min-height:34px;align-items:center;font-size:10.5px}
+ .diagram .dh{min-height:34px;font-size:10px;padding:8px 10px}
+ .diagram svg{padding:8px 4px}
+ .diagram .df{font-size:11px;padding:10px 12px}
+ #incident pre.decision{font-size:11px;padding:14px 12px}
+ .decision-row{grid-template-columns:1fr;gap:0;padding:6px 0;line-height:1.4}
+ .decision-row+.decision-row{border-top:1px solid #303030}
+
+ #stack .term pre{font-size:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 12px}
+ .build > div{grid-template-columns:28px minmax(0,1fr);gap:6px 12px;padding:18px 0}
+ .build .tool{margin-top:2px}
+
+ .gal{grid-template-columns:1fr;gap:28px}
+ .gal > figure:nth-child(3),.product-note{grid-column:1;grid-row:auto}
+ .product-note{margin:0;padding:24px;order:1}
+ .product-note h3{font-size:25px}
+ .live-caption{font-size:11px}
+
+ .section-end{grid-template-columns:1fr;gap:5px;margin-top:26px;padding-top:14px}
+ .close{margin-top:56px;padding-bottom:44px}
+ .close-layout{grid-template-columns:1fr;gap:24px}
+ .links{align-items:flex-start}
+
+ .foot{padding:36px 0 20px}
+ .footer-main{grid-template-columns:1fr;gap:32px;padding-bottom:30px}
+ .lc-foot{height:38px}
+ .footer-intro .footer-desc{margin:16px 0 20px}
+ .footer-nav{grid-template-columns:1fr 1fr;gap:16px;font-size:13px}
+ .footer-nav>div{font-size:13px}
+ .footer-contact{grid-column:auto;border-top:1px solid #3B3B38;padding-top:24px}
+ .footer-contact p{margin:10px 0 16px}
+ .foot .footer-cta{width:100%}
+ .footer-stack{flex-direction:column;gap:6px}
+}
+
+/* Mobile timeline: give each adapter diagram a more readable presentation. */
+@media(max-width:640px){
+ .diagram .df{text-wrap:pretty}
+}
+
+
+.nw{white-space:nowrap}
+h1{max-width:1100px}
+.desktop-break{display:block}
+.bars{height:auto;padding:16px 12px 0;box-sizing:content-box}
+.decision-row{grid-template-columns:minmax(22ch,max-content) minmax(0,1fr);column-gap:4px}
+#incident pre.decision{font-size:12px}
+#incident .decision{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:20px}
+#incident .decision-row{display:contents}
+#incident .decision-row>span:nth-child(2){min-width:0}
+
+.build > div{grid-template-columns:36px 150px minmax(0,1fr) 250px;padding:15px 0}
+.build .tool{text-align:left}
+#stack .two{grid-template-columns:1.15fr .85fr;gap:32px}
+#stack .two > table td:first-child{white-space:nowrap}
+#stack .two > table td{padding-top:10px;padding-bottom:10px}
+#stack .term pre{font-size:10.5px;padding:16px}
+
+#system .src{table-layout:fixed}
+#system .src th:nth-child(1),#system .src td:nth-child(1){width:36%}
+#system .src th:nth-child(2),#system .src td:nth-child(2){width:20%}
+#system .src th:nth-child(3),#system .src td:nth-child(3){width:44%}
+.shead p{max-width:100%}
+
+.foot{font-family:'IBM Plex Sans',Helvetica,Arial,sans-serif;font-size:14px}
+.footer-main{grid-template-columns:1.5fr 1.5fr .85fr;gap:36px}
+.footer-nav{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px}
+.footer-intro .footer-desc{white-space:nowrap;font-size:16px}
+.footer-bottom,.footer-stack{font-family:'IBM Plex Mono',monospace}
+#status .close-layout{align-items:start;gap:40px}
+#status .close-layout p{margin:0}
+.close{margin-top:80px}
+
+@media(min-width:901px) and (max-width:1100px){
+ .footer-main{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+ .desktop-break{display:none}
+ .build > div{grid-template-columns:28px minmax(0,1fr)}
+ #stack .two{grid-template-columns:1fr;gap:28px}
+ #stack .term pre{font-size:12px}
+ .footer-main{grid-template-columns:1fr 1fr}
+ .footer-nav{grid-column:1/-1;grid-row:2}
+ .footer-contact{grid-column:2;grid-row:1}
+}
+@media(max-width:640px){
+ h1{font-size:34px}
+ .hero-byline{display:block}
+ .hero-byline>span{font-size:11px;letter-spacing:0}
+}
+@media(max-width:600px){
+ #incident pre.decision{font-size:11px;padding:14px 12px}
+ #incident .decision{grid-template-columns:1fr;gap:0}
+ #incident .decision-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;padding:7px 0}
+ .live-caption{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+ .live-cue{margin-left:auto}
+ #stack .two > table td:first-child{white-space:normal}
+ #stack .term pre{font-size:10.5px;white-space:pre-wrap;overflow-wrap:normal;word-break:normal}
+ .term .runlog{font-size:10px;padding:14px 10px}
+ .runlog .ln{grid-template-columns:6ch minmax(0,1fr);column-gap:8px}
+ .src{font-size:11.5px}
+ #system .src th:nth-child(1),#system .src td:nth-child(1){width:40%}
+ #system .src th:nth-child(2),#system .src td:nth-child(2){width:20%}
+ #system .src th:nth-child(3),#system .src td:nth-child(3){width:40%}
+
+ .hero-byline .sep:last-of-type{display:none}
+ .footer-main{grid-template-columns:1fr;gap:30px}
+ .footer-main>*{grid-column:auto;grid-row:auto}
+ .footer-intro .footer-desc{font-size:15px;white-space:normal}
+ .footer-nav{grid-template-columns:1fr 1fr;gap:16px}
+ .footer-bottom{align-items:flex-start}
+ .footer-bottom a{white-space:nowrap}
+ .footer-bottom>span{white-space:nowrap}
+ h1{font-size:33px;letter-spacing:-.03em}
+ .shead h2{font-size:29px}
+}
+@media(min-width:901px){
+ .gal{align-items:stretch}
+ .digest-figure{display:block}
+ .product-note{align-self:start;min-height:0}
+}
+
+
+@media(max-width:600px){
+.hero-byline>span .sep{display:inline}
+.hero-byline>span{font-size:10px;letter-spacing:0}
+.hero-byline{font-size:10px}
+.hero-byline>span .nw:last-child{white-space:nowrap}
+}
+@media(max-width:600px) and (min-width:0){
+.hero-byline > span {font-size:11px}
+
+.hero-byline > span .nw:nth-of-type(1)::after{content:none}
+.hero-byline > span .nw:nth-child(1){display:block}
+.hero-byline > span .sep:nth-child(2){display:none}
+}
+@media(max-width:600px){
+.footer-bottom{gap:12px}
+.footer-bottom>span{white-space:normal}
+}
+
+.mobile-pipeline{display:none}
+
+/* Mobile polish */
+@media screen and (max-width:640px){
+ html,body{max-width:100%;overflow-x:clip}
+ .wrap{width:calc(100% - 32px)}
+ .bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:8px 0}
+ .bar .l{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+ .bar .l::before{content:"";grid-column:1;grid-row:1}
+ .bar-brand{grid-column:2;grid-row:1;justify-self:center;min-height:44px;align-items:center;justify-content:center}
+ .lc-bar{height:29px}
+ .bar-kind{grid-column:3;grid-row:1;justify-self:end;text-align:right;border:0;padding:0;font-size:10px;letter-spacing:0;line-height:1.2;white-space:nowrap}
+
+ .hero{padding:32px 0 28px;text-align:center}
+ .hero-byline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;margin:0 auto 16px}
+ .hero-byline .lc-hero{display:block;margin:0 auto;height:27px}
+ .hero-byline>span{display:block;border:0;padding:0;text-align:center;font-size:11px;line-height:1.5;letter-spacing:0}
+ .hero h1,.hero .sub{text-align:center;margin-left:auto;margin-right:auto}
+ .hero h1{font-size:34px;line-height:1.1;margin-bottom:0}
+ .hero .sub{font-size:16px;line-height:1.6;margin-top:18px}
+ .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);text-align:left;width:100%;gap:24px}
+ .hero .note{text-align:center}
+
+ .shead,.product-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:24px}
+ .shead>.no,.product-head>.no{padding:0;text-align:center}
+ .shead>div:not(.no),.product-head>div:not(.no){width:100%}
+ .product-head>.lc-product{order:-1;margin:8px 0 8px;display:block}
+ .product-head>.no{order:-2}
+ .shead h2,.shead p{text-align:center;margin-left:auto;margin-right:auto}
+ .shead p{max-width:360px}
+
+ .facts>div,.exp>div,.stages>div{text-align:center;align-items:center;padding-left:10px!important;padding-right:10px!important}
+ .stages .d{width:100%}
+ .body>.two>div>p{text-align:left}
+ .story,.story:last-of-type{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+ .story h3{text-align:center}
+ .story .txt{text-align:center}
+ .story .txt>p+p{margin-top:12px}
+ .system{text-align:left}
+
+ .term,.diagram{width:100%;max-width:100%;text-align:left}
+ .term pre,.term .th,.runlog,.runlog *,.decision,.decision *{text-align:left}
+ .term .th{justify-content:space-between}
+ .term .runlog{font-size:11px;line-height:1.55;padding:14px 12px}
+ .runlog .ln{padding:5px 0;border-bottom:1px solid #292929}
+ /* Keep date and message compact on one visual row */
+ .runlog .ln{grid-template-columns:6ch minmax(0,1fr);column-gap:10px}
+ .runlog .body{display:block}
+ .runlog .ln:last-child{border-bottom:0}
+ #incident .decision{text-align:left;font-size:12px}
+ #incident .decision-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #stack .term pre{font-size:11px;line-height:1.65;padding:14px 12px;white-space:pre-wrap;overflow-wrap:normal;word-break:normal}
+
+ .diagram{padding:0}
+ .diagram svg{display:none}
+ .diagram .dh{padding:12px 14px;font-size:11px;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .diagram .df{font-size:12px;padding:12px 14px;text-align:center}
+ .mobile-pipeline{display:flex;flex-direction:column;padding:18px 14px;font-family:'IBM Plex Mono',monospace}
+ .mp-input{border:1px solid var(--line);border-radius:4px;padding:12px;background:#fff}
+ .mp-label{font-size:12px;color:var(--mut);text-align:center;margin-bottom:10px}
+ .mp-input ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0}
+ .mp-input li{font-size:12px;line-height:1.35;background:var(--bg);border-radius:3px;padding:8px 6px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:36px}
+ .mp-input li.failed{grid-column:1/-1;color:var(--err);background:#fff;border:1px dashed #D5A09C}
+ .mp-arrow{width:0;height:22px;border-left:1px solid #777;margin:0 auto;position:relative;flex:none}
+ .mp-arrow::after{content:"";position:absolute;bottom:0;left:-4px;width:7px;height:7px;border-right:1px solid #777;border-bottom:1px solid #777;transform:rotate(45deg) translate(-1px,-1px)}
+ .mp-node{border:1px solid #555;border-radius:4px;background:var(--panel);padding:10px 12px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:1.35}
+ .mp-node strong{font-weight:500;color:var(--ink)}
+ .mp-node span{font-size:12px;color:var(--mut);text-align:right}
+ .mp-branch{height:30px;position:relative}
+ .mp-branch::before{content:"";position:absolute;left:50%;top:0;height:14px;border-left:1px solid #777}
+ .mp-branch::after{content:"";position:absolute;left:calc(25% - 3px);right:calc(25% - 3px);top:14px;bottom:0;border-top:1px solid #777;border-left:1px solid #777;border-right:1px solid #777}
+ .mp-split,.mp-split-next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .mp-split .mp-node,.mp-split-next .mp-node{flex-direction:column;justify-content:center;text-align:center;gap:3px;padding:10px 6px;font-size:12px}
+ .mp-split .mp-node span{text-align:center}
+
+ .live-caption{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:10px}
+ .live-caption .live-cue{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0;padding:10px 14px;border:1px solid var(--ink);border-radius:4px;text-decoration:none;font-size:12px;background:transparent}
+ .product-note{text-align:center;padding:24px 20px}
+ .product-note p{text-align:center}
+ .product-links a{display:flex;align-items:center;justify-content:center;min-height:44px}
+
+ .section-end{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+ .section-end>p{text-align:center}
+ .build>.div{min-width:0}
+ #status .close-layout{text-align:center;gap:20px}
+ .links{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+ .links a{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:1px solid var(--ink);border-radius:4px;padding:10px 14px;text-align:center}
+
+ .foot{padding:40px 0 24px;text-align:center}
+ .footer-main{display:flex;flex-direction:column;align-items:center;gap:30px;text-align:center;padding-bottom:28px}
+ .footer-intro,.footer-nav,.footer-nav>div,.footer-contact{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+ .footer-nav{gap:28px}
+ .footer-nav>div{gap:0}
+ .foot .lc-foot{margin:0 auto}
+ .footer-intro .footer-desc{white-space:nowrap;text-align:center;font-size:15px}
+ .footer-author{align-items:center;text-align:center}
+ .footer-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;text-align:center}
+ .footer-label{text-align:center;margin-bottom:6px}
+ .footer-contact{border-top:1px solid #3B3B38;padding-top:28px}
+ .footer-contact p{text-align:center}
+ .foot .footer-cta{width:100%;min-height:48px;justify-content:center;padding:12px 16px}
+ .footer-stack{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 0}
+ .footer-bottom{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+ .footer-bottom a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+
+ a{min-width:44px}
+}
+
+@media screen and (max-width:640px){
+ .term .runlog{padding:14px 10px;font-size:11px;letter-spacing:-.025em;line-height:1.5}
+ .runlog .ln{padding:5px 0;border-bottom:0;column-gap:8px}
+ .runlog .body > span:last-child{text-wrap:balance}
+}
+
+.stack-items{display:flex;flex-wrap:wrap;gap:2px 6px}
+.stack-item{white-space:nowrap}
+@media screen and(max-width:640px){.stack-items{justify-content:center}}
+@media screen and (max-width:640px){.stack-items{justify-content:center}}
+
+#problem > .wrap > .body > .section-end{grid-column:1/-1;margin-top:4px}
+#problem .src th:first-child,#problem .src td:first-child{width:56px}
+
+@media(min-width:1101px){
+ .hero h1{font-size:54px;max-width:1180px}
+ .sub{max-width:900px}
+}
+@media screen and (max-width:640px){
+ .term .runlog{font-size:11px;letter-spacing:-.025em;padding:14px 10px;line-height:1.5}
+ .runlog .ln{grid-template-columns:6ch minmax(0,1fr);padding:6px 0}
+ .runlog .body>span:last-child{text-wrap:balance}
+}
+.mobile-log-break{display:none}
+@media screen and (max-width:640px){.mobile-log-break{display:block}}
+@media screen and (max-width:640px){
+ .shead p{text-wrap:balance}
+ .live-caption .live-cue{gap:6px}
+}
+@media screen and (max-width:640px){
+ .hero-byline>span .nw:last-child{display:block}
+ .hero-byline>span .sep:nth-child(4){display:none}
+}
+
+@media print{.footer-role{display:block}.footer-role-sep{display:none}.footer-role:last-child{margin-top:3px}}
 </style>
+<link rel="stylesheet" href="/case-study/assets/motion.css?v=20261231-motion2">
+<link rel="stylesheet" href="/assets/lead-central-shared.css?v=20261231-links2">
+<link rel="stylesheet" href="/assets/lead-central-vibrant.css?v=20261231-v2">
 </head>
 <body>
-<div class="wrap">
 
-  <span class="eyebrow">Forward Deployed Engineering — Case Study</span>
-  <h1>Lead Central RAG Agent: 25 research documents,<br><span class="accent">one answerable index</span></h1>
-  <p class="sub">Lead Central&rsquo;s edge is its research — a verified map of public
-  permit-data feeds and six scoped lead verticals. This system indexes all 25
-  documents into 933 chunks, so a question is answered from the research itself,
-  with the document and section it came from attached. With no API key it returns
-  the passages it found, verbatim — it cannot invent an answer.</p>
-  <p class="live">● Built and tested — code: <a href="https://github.com/Nanadoum81/LangChain-Rag-Agent">github.com/Nanadoum81/LangChain-Rag-Agent</a></p>
+<header class="bar" id="top"><div class="wrap">
+  <div class="l"><a class="bar-brand" href="#top" aria-label="Lead Central engineering log, top"><img class="lc lc-bar" src="/assets/brand/lead-central-logo-v2.png?v=20261231-v2" alt="Lead Central" width="1430" height="380"></a><span class="bar-kind">engineering log</span></div>
+  <nav><a href="#problem">problem</a><a href="#system">system</a><a href="#incident">incident</a><a href="#product">product</a><a href="#expansion">expansion</a></nav>
+</div></header>
+<nav class="lcx-casebar" aria-label="Lead Central"><div><a href="/">&larr; Home</a><a href="/demo/workspace/">See the CRM</a><a href="/subscribe.html">Subscribe</a><a class="lcx-login" href="/crm/">Client login</a></div></nav>
 
-  <div class="metrics">
-    <div class="metric"><div class="num">25</div><div class="lbl">Research documents<br>indexed</div></div>
-    <div class="metric"><div class="num">933</div><div class="lbl">Chunks in<br>the FAISS index</div></div>
-    <div class="metric"><div class="num">21</div><div class="lbl">Tests in the suite<br>all key-free</div></div>
-    <div class="metric"><div class="num green">20 / 21</div><div class="lbl">Passing — 1 failure<br>documented below</div></div>
+<div class="wrap hero">
+  <div class="kicker hero-byline"><img class="lc lc-hero" src="/assets/brand/lead-central-logo-v2.png?v=20261231-v2" alt="Lead Central" width="1430" height="380"><span><span class="nw">Emmanuel Nanadoum</span><span class="sep"> · </span><span class="nw">Founder, Lead Central</span><span class="sep"> · </span><span class="nw">Forward Deployed Engineering case study</span></span></div>
+  <h1>Lead Central RAG Agent: the research, <span class="nw">answerable</span> —<br class="desktop-break"> logged end to end.</h1>
+  <p class="sub">I <b>architected, directed and operate</b> this system with AI&#8209;assisted development. It indexes Lead Central's own 25 research documents into 933 chunks and answers questions from them — with the document and section behind every answer, and no API key required. This log explains the pipeline, the engineering decisions behind it, and the one test that still fails, kept visible on purpose.</p>
+
+  <div class="hero-grid">
+    <div>
+      <div class="term" role="img" aria-label="RAG agent build and test records for January 1, 2027, reconstructed">
+        <div class="th"><span>rag-agent · build records</span><span>Jan 1, 2027</span></div>
+<pre class="runlog"><span class="c"># rag agent · build and test records</span><span class="ln"><span>Jan 1</span><span class="body"><span class="d">[build]</span><span>corpus documents=25 <span class="o">ok</span></span></span></span><span class="ln"><span>Jan 1</span><span class="body"><span class="d">[chunk]</span><span>933 chunks · header-aware, 1,000/150</span></span></span><span class="ln"><span>Jan 1</span><span class="body"><span class="d">[index]</span><span>FAISS IndexFlatL2 · mode=tfidf <span class="o">ok</span></span></span></span><span class="ln"><span>Jan 1</span><span class="body"><span class="d">[test]</span><span>retrieval 17/17 <span class="o">ok</span></span></span></span><span class="ln"><span>Jan 1</span><span class="body"><span class="d">[test]</span><span>ask-flow 3/4 · test_server_health_and_ask <span class="e">FAIL</span></span></span></span><span class="ln"><span>Jan 1</span><span class="body"><span class="d">[gate]</span><span>failure kept visible <span class="w">not re-scoped</span></span></span></span><span class="ln"><span>Jan 1</span><span class="body"><span class="d">[test]</span><span>suite 20/21 passing</span></span></span><span class="ln"><span>Jan 1</span><span class="body"><span class="d">[ship]</span><span>github.com/Nanadoum81/LangChain-Rag-Agent <span class="o">ok</span></span></span></span></pre>
+      </div>
+      <div class="note">Reconstructed from the build's own records: the index metadata and the Jan 1, 2027 test run. Counts only; the records do not carry per-event clock times.</div>
+    </div>
+    <div class="diagram">
+      <div class="dh"><span>rag pipeline · six stages</span><span>CLI + HTTP · no key required</span></div>
+      <svg viewBox="0 0 560 330" fill="none" stroke="#111" stroke-width="1" font-family="IBM Plex Mono, monospace" font-size="11">
+        <g stroke="#777">
+          <path d="M132 30 C170 30 168 150 206 150"/><path d="M132 60 C170 60 168 150 206 150"/><path d="M132 90 C170 90 168 150 206 150"/><path d="M132 120 C170 120 168 150 206 150"/><path d="M132 150 L206 150"/><path d="M132 180 C170 180 168 150 206 150"/>
+        </g>
+        <g fill="#111" stroke="none" text-anchor="end">
+          <text x="122" y="34">Feed maps · 2</text><text x="122" y="64">Regional research · 13</text><text x="122" y="94">Vertical scopes · 7</text><text x="122" y="124">Auto-vertical map · 1</text><text x="122" y="154">CT expansion plan · 1</text><text x="122" y="184">Overview · 1</text>
+        </g>
+        <text x="4" y="12" fill="#5F5F5B" stroke="none">25 documents</text>
+        <g stroke="#555" stroke-width="1">
+          <path d="M302 150 L356 150"/><path d="M424 150 L466 150"/>
+          <path d="M507 174 L507 214"/>
+          <path d="M466 232 L344 232"/>
+          <path d="M275 250 L275 284"/><path d="M507 250 L507 284"/>
+        </g>
+        <g fill="#F8F8F7">
+          <rect x="206" y="126" width="96" height="48" rx="2"/>
+          <rect x="356" y="126" width="68" height="48" rx="2"/>
+          <rect x="466" y="126" width="82" height="48" rx="2"/>
+        </g>
+        <g fill="#F8F8F7">
+          <rect x="466" y="214" width="82" height="36" rx="2"/>
+          <rect x="206" y="214" width="138" height="36" rx="2"/>
+          <rect x="206" y="284" width="138" height="36" rx="2"/>
+          <rect x="466" y="284" width="82" height="36" rx="2"/>
+        </g>
+        <g fill="#111" stroke="none" text-anchor="middle">
+          <text x="254" y="147">chunk</text>
+          <text x="390" y="154">embed</text><text x="507" y="154">store</text>
+          <text x="507" y="236">retrieve</text><text x="275" y="236">answer</text>
+          <text x="275" y="306">sources attached</text><text x="507" y="306">tests</text>
+        </g>
+        <g fill="#5F5F5B" stroke="none" font-size="10" text-anchor="middle">
+          <text x="254" y="163">header-aware</text>
+          <text x="524" y="198">933 chunks</text>
+          <text x="405" y="224">document + section</text>
+        </g>
+      </svg>
+<div class="mobile-pipeline" role="img" aria-label="Pipeline: 25 documents in six groups feed chunk, which splits header-aware at 1,000 characters with 150 overlap, then embed, store in FAISS, retrieve hybrid, and answer with sources attached. Tests run alongside: 20 of 21 passing.">
+ <div class="mp-input">
+   <div class="mp-label">25 documents</div>
+   <ul><li>Feed maps · 2</li><li>Regional research · 13</li><li>Vertical scopes · 7</li><li>Auto-vertical map · 1</li><li>CT expansion plan · 1</li><li>Overview · 1</li></ul>
+ </div>
+ <div class="mp-arrow" aria-hidden="true"></div>
+ <div class="mp-node"><strong>chunk</strong><span>header-aware · 1,000/150</span></div>
+ <div class="mp-arrow" aria-hidden="true"></div>
+ <div class="mp-node"><strong>embed</strong><span>TF-IDF or OpenAI</span></div>
+ <div class="mp-arrow" aria-hidden="true"></div>
+ <div class="mp-node"><strong>store</strong><span>FAISS · 933 chunks</span></div>
+ <div class="mp-arrow" aria-hidden="true"></div>
+ <div class="mp-node"><strong>retrieve</strong><span>FAISS + BM25 · RRF</span></div>
+ <div class="mp-branch" aria-hidden="true"></div>
+ <div class="mp-split">
+   <div class="mp-node"><strong>answer</strong><span>sources attached</span></div>
+   <div class="mp-node"><strong>tests</strong><span>20/21 passing</span></div>
+ </div>
+ <div class="mp-split-next">
+   <div><div class="mp-arrow" aria-hidden="true"></div><div class="mp-node"><strong>cited passages</strong></div></div>
+   <div></div>
+ </div>
+</div>
+
+      <div class="df">Retrieval layer · every answer cited · a failing test stays visible</div>
+    </div>
   </div>
 
-  <section>
-    <h2>The <span class="accent">problem</span></h2>
-    <p class="lead">Lead Central&rsquo;s competitive advantage is research: which
-    public permit-data feeds exist across the United States, through what system,
-    at what volume — plus scoped plans for six more lead verticals. It lives in
-    25 Markdown documents. Too many to re-read for every question, and too
-    valuable to answer from memory: a general-purpose chatbot asked about
-    Connecticut permit data will answer from general knowledge — plausibly,
-    confidently, and with no way to check it against the research that was
-    actually done. This layer makes the research answer for itself, with its
-    sources attached.</p>
-  </section>
-
-  <section>
-    <h2>The <span class="accent">pipeline</span></h2>
-    <p class="lead">Six stages, from documents to cited answer. No human in the loop — and no API key required.</p>
-    <div class="panel">
-      <svg class="chart" viewBox="0 0 760 448" role="img" aria-label="Pipeline flow: load, chunk, embed, store, retrieve, answer">
-        <!-- stage boxes: x=100 w=560 h=52, arrows between -->
-        <g font-family="inherit">
-          <rect x="100" y="0" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
-          <text x="380" y="24" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">1 · LOAD</text>
-          <text x="380" y="43" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Every document in corpus/ — feed maps, regional research, vertical scopes</text>
-          <rect x="100" y="76" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
-          <text x="380" y="100" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">2 · CHUNK</text>
-          <text x="380" y="119" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Split on Markdown headers, then 1,000 chars / 150 overlap — the section is kept for citation</text>
-          <rect x="100" y="152" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
-          <text x="380" y="176" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">3 · EMBED</text>
-          <text x="380" y="195" text-anchor="middle" fill="#9AA7B5" font-size="12.5">TF-IDF with no key; OpenAI text-embedding-3-small with one — document and section prepended</text>
-          <rect x="100" y="228" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
-          <text x="380" y="252" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">4 · STORE</text>
-          <text x="380" y="271" text-anchor="middle" fill="#9AA7B5" font-size="12.5">FAISS IndexFlatL2, persisted to disk — 933 chunks in the current build</text>
-          <rect x="100" y="304" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
-          <text x="380" y="328" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">5 · RETRIEVE</text>
-          <text x="380" y="347" text-anchor="middle" fill="#9AA7B5" font-size="12.5">FAISS vector ranking fused with a BM25 keyword ranking via Reciprocal Rank Fusion</text>
-          <rect x="100" y="380" width="560" height="52" rx="12" fill="#1B232E" stroke="#2C3947"/>
-          <text x="380" y="404" text-anchor="middle" fill="#EDF1F5" font-size="16" font-weight="700">6 · ANSWER</text>
-          <text x="380" y="423" text-anchor="middle" fill="#9AA7B5" font-size="12.5">Generative with citations when an LLM is configured; extractive verbatim passages when it isn&rsquo;t</text>
-          <g stroke="#E8A33D" stroke-width="2.5">
-            <line x1="380" y1="54" x2="380" y2="70"/><line x1="380" y1="130" x2="380" y2="146"/>
-            <line x1="380" y1="206" x2="380" y2="222"/><line x1="380" y1="282" x2="380" y2="298"/>
-            <line x1="380" y1="358" x2="380" y2="374"/>
-          </g>
-          <g fill="#E8A33D">
-            <path d="M374 66 L386 66 L380 76 Z"/><path d="M374 142 L386 142 L380 152 Z"/>
-            <path d="M374 218 L386 218 L380 228 Z"/><path d="M374 294 L386 294 L380 304 Z"/>
-            <path d="M374 370 L386 370 L380 380 Z"/>
-          </g>
-        </g>
-      </svg>
-    </div>
-  </section>
-
-  <section>
-    <h2>The corpus, <span class="accent">by group</span></h2>
-    <p class="lead">Twenty-five of Lead Central&rsquo;s own documents, counted from
-    the corpus folder. The 26th file in that folder is the manifest — it becomes
-    the story further down.</p>
-    <div class="panel">
-      <svg class="chart" viewBox="0 0 760 220" role="img" aria-label="Documents per corpus group">
-        <g font-size="13.5">
-          <!-- rows: label x 0..140 right-aligned, bar x=150, value after bar -->
-          <text x="140" y="21" text-anchor="end" fill="#EDF1F5">Regional research</text>
-          <rect x="150" y="6" width="520" height="20" rx="5" fill="#E8A33D"/><text x="678" y="21" fill="#EDF1F5" font-weight="700">13</text>
-          <text x="140" y="57" text-anchor="end" fill="#EDF1F5">Vertical scopes</text>
-          <rect x="150" y="42" width="280" height="20" rx="5" fill="#E8A33D"/><text x="438" y="57" fill="#EDF1F5" font-weight="700">7</text>
-          <text x="140" y="93" text-anchor="end" fill="#EDF1F5">Feed maps</text>
-          <rect x="150" y="78" width="80" height="20" rx="5" fill="#E8A33D"/><text x="238" y="93" fill="#EDF1F5" font-weight="700">2</text>
-          <text x="140" y="129" text-anchor="end" fill="#EDF1F5">Auto-vertical map</text>
-          <rect x="150" y="114" width="40" height="20" rx="5" fill="#E8A33D"/><text x="198" y="129" fill="#EDF1F5" font-weight="700">1</text>
-          <text x="140" y="165" text-anchor="end" fill="#EDF1F5">CT expansion plan</text>
-          <rect x="150" y="150" width="40" height="20" rx="5" fill="#E8A33D"/><text x="198" y="165" fill="#EDF1F5" font-weight="700">1</text>
-          <text x="140" y="201" text-anchor="end" fill="#EDF1F5">Product overview</text>
-          <rect x="150" y="186" width="40" height="20" rx="5" fill="#E8A33D"/><text x="198" y="201" fill="#EDF1F5" font-weight="700">1</text>
-        </g>
-      </svg>
-    </div>
-  </section>
-
-  <section>
-    <h2>The test suite, <span class="accent">in full</span></h2>
-    <p class="lead">Every test runs key-free — no API key, no network — against the
-    bundled corpus, run Jan 1, 2027. The red bar is not a slow night: it is one
-    real retrieval defect, kept red on purpose. The story is below.</p>
-    <div class="panel">
-      <svg class="chart" viewBox="0 0 760 250" role="img" aria-label="Test suite results: 17 retrieval tests, 4 ask-flow tests, 20 passing, 1 failing">
-        <g>
-          <line x1="60" y1="200" x2="720" y2="200" stroke="#2C3947" stroke-width="1.5"/>
-          <!-- scale: 20 -> 170px. 17->145, 4->34, 20->170, 1->9 -->
-          <rect x="120" y="55" width="90" height="145" rx="6" fill="#E8A33D"/>
-          <text x="165" y="43" text-anchor="middle" fill="#EDF1F5" font-size="15" font-weight="700">17</text>
-          <text x="165" y="222" text-anchor="middle" fill="#9AA7B5" font-size="13.5">Retrieval</text>
-          <rect x="290" y="166" width="90" height="34" rx="6" fill="#E8A33D"/>
-          <text x="335" y="154" text-anchor="middle" fill="#EDF1F5" font-size="15" font-weight="700">4</text>
-          <text x="335" y="222" text-anchor="middle" fill="#9AA7B5" font-size="13.5">Ask-flow</text>
-          <rect x="460" y="30" width="90" height="170" rx="6" fill="#E8A33D"/>
-          <text x="505" y="18" text-anchor="middle" fill="#EDF1F5" font-size="15" font-weight="700">20</text>
-          <text x="505" y="222" text-anchor="middle" fill="#9AA7B5" font-size="13.5">Passing</text>
-          <rect x="630" y="191" width="90" height="9" rx="4" fill="#E4572E"/>
-          <text x="675" y="179" text-anchor="middle" fill="#E4572E" font-size="15" font-weight="700">1</text>
-          <text x="675" y="222" text-anchor="middle" fill="#9AA7B5" font-size="13.5">Failing</text>
-        </g>
-      </svg>
-    </div>
-  </section>
-
-  <section>
-    <div class="callout">
-      <h3>The manifest that outranked its own document</h3>
-      <p>Asked through the HTTP server, &ldquo;What is Lead Central and what
-      businesses are under it?&rdquo; returns <strong>SOURCES.md</strong> as the
-      top citation — the corpus&rsquo;s own manifest, which describes the overview
-      document in almost the question&rsquo;s own words. In lexical retrieval, the
-      manifest outranks the document it describes. The expected source,
-      lead-central-overview.txt, is still in the results — answers remain sourced —
-      but the flagship citation for this question class points at the table of
-      contents instead of the source.</p>
-      <p>The rule that came out of it: <strong>meta-documents about a corpus do not
-      belong in the corpus</strong>. The fix is one loader change — exclude
-      SOURCES.md at ingest and rebuild. Until that change is made and the test
-      goes green, the failure stays visible in the suite and on this page — not
-      asserted away, not quietly re-scoped.</p>
-    </div>
-  </section>
-
-  <section>
-    <h2>Second mode: <span class="accent">the OpenAI backend</span></h2>
-    <p class="lead">The same architecture runs against a second embedding and
-    answering backend, to prove the design is not welded to the fallback. Setting
-    OPENAI_API_KEY swaps in OpenAI text-embedding-3-small and gpt-4o-mini, which
-    answers only from the retrieved passages and cites them as [1], [2], …
-    Nothing else changes — same loader, same chunking, same FAISS store, same
-    hybrid retrieval. One caveat, documented in the README: the index must be
-    rebuilt when the backend changes, because the persisted index holds vectors
-    from whichever backend built it.</p>
-    <div class="metrics" style="grid-template-columns:repeat(3,1fr);margin-bottom:26px;">
-      <div class="metric"><div class="num">1</div><div class="lbl">Env variable<br>switches the backend</div></div>
-      <div class="metric"><div class="num">0</div><div class="lbl">Stages changed<br>beyond embed + answer</div></div>
-      <div class="metric"><div class="num">21</div><div class="lbl">Tests run key-free<br>none need the OpenAI path</div></div>
-    </div>
-    <div class="panel">
-      <h3>One suite, both backends</h3>
-      <p class="note">The 21 tests assert that the document which actually contains the answer is the document the agent retrieves. They run anywhere — no API key, no network — so the verified configuration is the key-free TF-IDF mode; the generative mode is implemented and wired, but no claim on this page depends on it having been exercised.</p>
-      <svg class="chart" viewBox="0 0 760 148" role="img" aria-label="Test suite composition: 11 source-in-top-results, 5 flagship rank 1, 4 ask-flow, 1 citation shape">
-        <g font-size="13.5">
-          <text x="140" y="21" text-anchor="end" fill="#EDF1F5">Source in top results</text>
-          <rect x="150" y="6" width="520" height="20" rx="5" fill="#3FB97F"/><text x="678" y="21" fill="#EDF1F5" font-weight="700">11</text>
-          <text x="140" y="57" text-anchor="end" fill="#EDF1F5">Flagship rank #1</text>
-          <rect x="150" y="42" width="236" height="20" rx="5" fill="#3FB97F"/><text x="394" y="57" fill="#EDF1F5" font-weight="700">5</text>
-          <text x="140" y="93" text-anchor="end" fill="#EDF1F5">Ask-flow tests</text>
-          <rect x="150" y="78" width="189" height="20" rx="5" fill="#3FB97F"/><text x="347" y="93" fill="#EDF1F5" font-weight="700">4</text>
-          <text x="140" y="129" text-anchor="end" fill="#EDF1F5">Citation shape</text>
-          <rect x="150" y="114" width="47" height="20" rx="5" fill="#3FB97F"/><text x="205" y="129" fill="#EDF1F5" font-weight="700">1</text>
-        </g>
-      </svg>
-      <p class="note" style="margin:14px 0 0;">Known limit, stated plainly: in TF-IDF mode, a fact buried in a single row of a very large table — one city&rsquo;s row inside a 25-city regional table — can rank below prose chunks that repeat the question&rsquo;s generic terms. Retrieval is lexical, not semantic; the OpenAI embedding mode is the designed answer to it.</p>
-    </div>
-  </section>
-
-  <section>
-    <h2>What an FDE reader should <span class="accent">take from this</span></h2>
-    <div class="points">
-      <div class="point"><div class="n">1</div><div><h3>Retrieval is the product</h3>
-        <p>The value is not the language model — in the verified configuration there isn&rsquo;t one. It is 25 documents of real research behaving like one answerable source, with every answer traceable to the document and section it came from.</p></div></div>
-      <div class="point"><div class="n">2</div><div><h3>Built means tested, and the tests are key-free</h3>
-        <p>Twenty-one tests assert that the document which actually contains the answer is the document the agent retrieves — including rank-#1 assertions for five flagship questions. They run anywhere, with no API key and no network.</p></div></div>
-      <div class="point"><div class="n">3</div><div><h3>Failure handling you can point to</h3>
-        <p>A fallback mode in which fabrication is impossible by construction, and a failing test that names a real retrieval defect — documented above, not asserted away.</p></div></div>
-      <div class="point"><div class="n">4</div><div><h3>The architecture ports</h3>
-        <p>A second backend is one environment variable and an index rebuild; the corpus is one folder, so pointing the same pipeline at another business&rsquo;s documents is a corpus swap, not a rewrite.</p></div></div>
-      <div class="point"><div class="n">5</div><div><h3>Limits are documented, not hidden</h3>
-        <p>One red test, lexical retrieval&rsquo;s known weakness on single-row table facts, a generative mode implemented but unverified in this run, and an agent that runs locally rather than on a production host. The seams are written down, not papered over.</p></div></div>
-    </div>
-  </section>
-
-  <footer>
-    <p>Built for Lead Central by Emmanuel Nanadoum — architected, directed, and
-    operated by him, with AI-assisted development (Blair Digital Studios).
-    All figures verified from the project&rsquo;s own files (corpus listing;
-    index/meta.json) and a test run executed Jan 1, 2027. This is FDE proof work
-    (Build 8 of the FDE sprint) for a pre-revenue product. Full written case
-    study: CASE-STUDY.md in this project.</p>
-    <p>This page is fully self-contained — no external scripts, fonts, or images.</p>
-  </footer>
-
+  <div class="facts">
+    <div><div class="n">25</div><div class="l">research documents in the corpus</div></div>
+    <div><div class="n">933</div><div class="l">chunks in the persisted FAISS index</div></div>
+    <div><div class="n">21</div><div class="l">tests in the suite, all key-free</div></div>
+    <div><div class="n">20</div><div class="l">passing — the one failure is documented in 02 / incident</div></div>
+  </div>
 </div>
+
+<section id="problem"><div class="wrap">
+  <div class="shead"><div class="no">00 / context</div><div><h2>Problem: the research can't answer for itself.</h2><p>Lead Central's advantage is a research library. It lives in 25 documents, and nobody can re-read them for every question.</p></div></div>
+  <div class="body two">
+    <div>
+      <p>Lead Central's competitive advantage is research: a verified map of which public permit-data feeds exist across the United States — which cities and states publish them, through what system, at what volume — plus the scoped plans for six additional lead verticals. That knowledge lives in 25 Markdown documents: two national feed maps, thirteen regional research files, seven vertical scopes, an auto-vertical feed map, a state expansion plan, and a product overview.</p>
+      <p>Twenty-five documents is too many to re-read every time a question comes up, and too valuable to answer from memory. A general-purpose chatbot asked about Connecticut permit data will answer from general knowledge — plausibly, confidently, and with no way to check it against the research that was actually done. The fix is a layer that answers from the documents themselves, and says which document and section each answer came from.</p>
+    </div>
+    <div>
+      <table class="src">
+        <tr><th>ID</th><th>requirement</th></tr>
+        <tr><td>R1</td><td>Answers only from the documents — never from general knowledge</td></tr>
+        <tr><td>R2</td><td>Every answer carries its source: document name and section</td></tr>
+        <tr><td>R3</td><td>Works with no API key</td></tr>
+        <tr><td>R4</td><td>With no model available, return the passages — never invented prose</td></tr>
+        <tr><td>R5</td><td>A failing test stays visible until it is fixed</td></tr>
+        <tr><td>R6</td><td>Meta-documents about the corpus do not belong in the corpus</td></tr>
+      </table>
+    </div>
+  <div class="section-end"><span>design principle</span><p>Every answer traceable to the document and section it came from — or, with no model available, the passages themselves, verbatim.</p></div>
+</div>
+</div></section>
+
+<section id="system"><div class="wrap">
+  <div class="shead"><div class="no">01 / system</div><div><h2>Twenty-five documents into one <span class="nw">answerable</span> index.</h2><p>A six-stage LangChain pipeline over Lead Central's own corpus. Each chunk keeps the document and section it came from, so every answer can cite them.</p></div></div>
+  <div class="body">
+    <div class="stages">
+      <div><div class="i">corpus/</div><div class="s">Load</div><div class="d">Every document in corpus/ — feed maps, regional research and vertical scopes, sanitized before bundling.</div></div>
+      <div><div class="i">1,000 / 150</div><div class="s">Chunk</div><div class="d">Split on Markdown headers first, so each chunk keeps its section; then size-split with overlap.</div></div>
+      <div><div class="i">2 backends</div><div class="s">Embed</div><div class="d">TF-IDF with no API key; OpenAI text-embedding-3-small with one. Document and section are prepended.</div></div>
+      <div><div class="i">IndexFlatL2</div><div class="s">Store</div><div class="d">A FAISS index persisted to disk. The current build holds 933 chunks.</div></div>
+      <div><div class="i">RRF</div><div class="s">Retrieve</div><div class="d">The FAISS vector ranking and a BM25 keyword ranking, fused with Reciprocal Rank Fusion.</div></div>
+      <div><div class="i">cited</div><div class="s">Answer</div><div class="d">Generative from the retrieved passages when a model is configured; the verbatim passages when it isn't.</div></div>
+    </div>
+    <div class="two" style="margin-top:34px">
+      <div>
+        <p><b>Sanitized before indexing.</b> Before bundling, every monetary figure, email address and phone number in the source research was replaced with a placeholder. The index contains research knowledge only — no pricing, no credentials, no personal data, and no lead records.</p>
+        <p><b>Why hybrid retrieval.</b> The feed maps are table-heavy, and a city name can be diluted inside a long chunk's vector while BM25 still ranks that chunk on the exact term. Fusing the two rankings is what makes a table row findable.</p>
+      </div>
+      <div>
+        <table class="src">
+          <tr><th>example question</th><th>expected top source</th></tr>
+          <tr><td>Which states have no public permit feed available?</td><td>NATIONAL-FEED-SCAN.md</td></tr>
+          <tr><td>What permit data feed covers Hartford, Connecticut?</td><td>research-ct.md</td></tr>
+          <tr><td>How does the trucking vertical find brand-new motor carriers?</td><td>vertical-trucking-motor-carriers.md</td></tr>
+          <tr><td>Which permit feeds exist in Texas and Oklahoma?</td><td>national-texas-oklahoma.md</td></tr>
+          <tr><td>How would Lead Central expand into the auto vertical?</td><td>AUTO-VERTICAL-FEED-MAP.md</td></tr>
+          <tr><td>asserted by</td><td>17 retrieval tests · all passing</td></tr>
+        </table>
+      </div>
+    </div>
+  <div class="section-end"><span>current build</span><p>25 documents → 933 chunks in the persisted index, verified end to end in key-free TF-IDF mode.</p></div>
+</div>
+</div></section>
+
+<section id="incident"><div class="wrap">
+  <div class="shead"><div class="no">02 / incident</div><div><h2>The manifest that outranked its own document.</h2><p>Problem, decision and result, from the test record.</p></div></div>
+  <div class="body">
+    <div class="story">
+      <div class="txt"><h3><span>1.</span>Problem</h3>
+        <p>Asked through the HTTP server, “What is Lead Central and what businesses are under it?” returns SOURCES.md as the top citation. The expected top source is lead-central-overview.txt — the overview document itself. The ask-flow test asserts exactly that, and fails.</p>
+        <p>SOURCES.md is the corpus's own manifest: a meta-document describing each bundled document, including the overview in almost the question's exact words. In lexical retrieval, the manifest outranks the document it describes. The manifest was indexed as content; it is not content.</p></div>
+      <div class="panel"><div class="ph"><span>test record · pytest tests/ -q</span><span>Jan 1, 2027</span></div>
+        <div class="bars"><i style="height:77px"></i><i style="height:18px"></i><i class="z" style="height:3px"></i><i style="height:90px"></i></div>
+        <div class="trend"><div><div class="n">17/17</div><div class="l">retrieval tests</div></div><div><div class="n">3/4</div><div class="l">ask-flow tests</div></div><div class="z"><div class="n">1</div><div class="l">failing test</div></div><div><div class="n">20/21</div><div class="l">suite passing</div></div></div>
+      </div>
+    </div>
+    <div class="story flip">
+      <div class="txt"><h3><span>2.</span>Decision</h3>
+        <p>Keep the failure visible. The test was not re-scoped to expect the manifest, the assertion was not weakened to top-results, and the failure was not quietly dropped from the suite. A retrieval system that cites its own table of contents has a defect; the record says so.</p>
+        <p>The fix is known and small — exclude SOURCES.md at ingest and rebuild the index. Until that change is made and the test goes green, the failure stays in the suite and in this log.</p></div>
+      <div class="term"><div class="th"><span>decision record</span><span>Jan 1, 2027</span></div>
+<pre class="decision"><span class="decision-row"><span>expected top source</span><span>lead-central-overview.txt</span></span><span class="decision-row"><span>returned top source</span><span><span class="e">SOURCES.md</span></span></span><span class="decision-row"><span>re-scope the test</span><span><span class="o">not done</span></span></span><span class="decision-row"><span>hide the failure</span><span><span class="o">not done</span></span></span><span class="decision-row"><span>fix</span><span><span class="w">exclude SOURCES.md at ingest · pending</span></span></span></pre></div>
+    </div>
+    <div class="story">
+      <div class="txt"><h3><span>3.</span>Result</h3>
+        <p>The correct document is still in the results. The retrieval test for the same question — which requires the expected source in the top results rather than at rank #1 — passes, and answers remain sourced. What is wrong is the flagship citation for this question class: the agent cites its own table of contents instead of the source.</p>
+        <p>The rule that came out of it: meta-documents about a corpus do not belong in the corpus.</p></div>
+      <div class="term"><div class="th"><span>one question · two assertions</span><span>Jan 1, 2027</span></div>
+<pre>test_retrieval.py
+  expected source in top results → <span class="o">PASS</span>
+test_ask_flow.py::test_server_health_and_ask
+  expected source at rank #1 → <span class="e">FAIL</span></pre></div>
+    </div>
+  <div class="section-end"><span>the rule</span><p>Meta-documents about a corpus do not belong in the corpus. The failure stays visible until the loader change lands and the test goes green.</p></div>
+</div>
+</div></section>
+
+<section id="product"><div class="wrap">
+  <div class="shead product-head"><div class="no">03 / product</div><div><h2>The operator-facing product.</h2><p>Two interfaces over the same index: a terminal CLI and an HTTP ask page with a JSON API — Python's standard library only, <span style="white-space:nowrap">no web framework.</span></p></div><img class="lc lc-product" src="/assets/brand/lead-central-logo-v2.png?v=20261231-v2" alt="Lead Central" width="1430" height="380"></div>
+  <div class="body">
+    <div class="gal">
+      <figure><div class="term"><div class="th"><span>ask.py · CLI</span><span>terminal</span></div>
+<pre>$ python ask.py --build
+index written · 25 documents → 933 chunks
+mode: tfidf
+
+$ python ask.py "Which permit feeds exist
+    in Texas and Oklahoma?"
+top source: national-texas-oklahoma.md
+(asserted by tests/test_retrieval.py)</pre></div><figcaption>CLI · build the index, then ask from the terminal</figcaption></figure>
+      <figure><div class="term"><div class="th"><span>server.py · HTTP</span><span>localhost:8000</span></div>
+<pre>GET  /            ask page
+GET  /health
+GET  /ask?q=…
+POST /ask         {"question": "…", "k": 4}
+
+→ {question, mode, answer,
+   sources: [{source, section, score}]}</pre></div><figcaption>HTTP server · ask page plus a JSON API</figcaption></figure>
+      <figure><div class="term"><div class="th"><span>corpus/ · 25 documents</span><span>bundled</span></div>
+<pre>2  feed maps (Eastern Seaboard, national)
+13 regional research files
+7  vertical scopes + summary
+1  auto-vertical feed map
+1  CT expansion plan · 1 overview
+
+sanitized: [amount] · [email] · [phone]</pre></div><figcaption>the corpus · Lead Central's own documents, placeholders in place of private data</figcaption></figure>
+    <div class="product-note"><div class="i">daily use</div><h3>Ask the research. Get the passage and its source.</h3><p>The CLI is for the operator's terminal; the HTTP server is the same pipeline behind an ask page and a JSON API any tool can call. Both run against the persisted index, and neither needs an API key.</p><div class="product-links"><a href="https://github.com/Nanadoum81/LangChain-Rag-Agent" target="_blank" rel="noopener noreferrer">Source code ↗</a><a href="#stack">Stack &amp; build process</a><a href="#incident">The incident</a></div></div></div>
+  <div class="section-end"><span>shown as-is</span><p>The build ships no screenshot assets; the panels above are the interfaces themselves — the commands and endpoints as documented and asserted by the test suite.</p></div>
+</div>
+</div></section>
+
+<section id="expansion"><div class="wrap">
+  <div class="shead"><div class="no">04 / expansion</div><div><h2>A second backend is one environment variable.</h2><p>The same architecture runs against a second embedding and answering backend, to prove the design is not welded to the fallback. The figures below are the swap, counted.</p></div></div>
+  <div class="body">
+    <div class="exp">
+      <div><div class="n">1</div><div class="l">environment variable switches the backend</div></div>
+      <div><div class="n">0</div><div class="l">pipeline stages changed beyond embed + answer</div></div>
+      <div><div class="n">2</div><div class="l">answering modes: generative and extractive</div></div>
+      <div><div class="n">21</div><div class="l">tests run key-free; none need the OpenAI path</div></div>
+    </div>
+  <div class="section-end"><span>what carries over</span><p>Same loader, same chunking, same FAISS store, same hybrid retrieval. One caveat: the index must be rebuilt when the backend changes — the persisted index holds vectors from whichever backend built it. Stated plainly: the generative mode is implemented and wired, but the verified run behind this page is the key-free TF-IDF mode.</p></div>
+</div>
+</div></section>
+
+<section id="skills"><div class="wrap">
+  <div class="shead"><div class="no">05 / role</div><div><h2>Forward Deployed Engineering skills shown.</h2><p>How an operator's research problem became a tested retrieval system — and how its one failure is handled in the open.</p></div></div>
+  <div class="body">
+    <table class="skills">
+      <tr><td>discovery</td><td>Traced the problem to the research itself: 25 documents too many to re-read, too valuable to answer from memory.</td></tr>
+      <tr><td>scoping</td><td>Turned trust requirements (R1–R6) into pipeline rules, including a citation on every answer and operation with no API key.</td></tr>
+      <tr><td>integration</td><td>One LangChain pipeline over FAISS, with TF-IDF and OpenAI embedding backends behind a single interchangeable interface.</td></tr>
+      <tr><td>reliability</td><td>21 key-free tests assert the retrieved document is the document that contains the answer; one failure kept visible, not re-scoped.</td></tr>
+      <tr><td>deployment</td><td>Shipped to GitHub with CLI and HTTP interfaces; runs locally with no required API key and no web framework.</td></tr>
+      <tr><td>documentation</td><td>The README and this log record the failure, the known limitation and the pending fix — not just the working path.</td></tr>
+    </table>
+  <div class="section-end"><span>my role</span><p>I architected, directed and operate this system with AI&#8209;assisted development. It is Build 8 of my Forward Deployed Engineering sprint.</p></div>
+</div>
+</div></section>
+
+<section id="stack"><div class="wrap">
+  <div class="shead"><div class="no">06 / stack</div><div><h2>Stack &amp; build process.</h2><p>How the RAG agent was built, step by step, and the tools behind each step. Architected, directed and operated with AI&#8209;assisted development.</p></div></div>
+  <div class="body">
+    <div class="two">
+      <table class="src">
+        <tr><th>layer</th><th>verified stack</th></tr>
+        <tr><td>pipeline</td><td>LangChain · Python</td></tr>
+        <tr><td>vector store</td><td>FAISS · IndexFlatL2, persisted to disk</td></tr>
+        <tr><td>keyword retrieval</td><td>BM25 · rank-bm25</td></tr>
+        <tr><td>embeddings, key-free</td><td>scikit-learn TF-IDF, as a LangChain Embeddings model</td></tr>
+        <tr><td>embeddings, optional</td><td>OpenAI text-embedding-3-small</td></tr>
+        <tr><td>answering</td><td>extractive verbatim · OpenAI gpt-4o-mini (optional)</td></tr>
+        <tr><td>interfaces</td><td>CLI ask.py · stdlib HTTP server.py — no web framework</td></tr>
+        <tr><td>tests</td><td>pytest · 21 tests, all key-free</td></tr>
+      </table>
+      <div>
+        <div class="term"><div class="th"><span>rag.py</span><span>Reciprocal Rank Fusion · excerpt</span></div>
+<pre class="code-excerpt">fused: dict[str, float] = {}
+ordered: dict[str, Document] = {}
+for rank, doc in enumerate(vec_docs.values()):
+    fused[doc.page_content] = fused.get(
+        doc.page_content, 0.0) + 1.0 / (
+        60 + rank
+    )
+    ordered[doc.page_content] = doc</pre></div>
+        <div class="term" style="margin-top:16px"><div class="th"><span>corpus rule</span><span>from the case record</span></div>
+<pre>meta-documents about a corpus
+  indexed as content  →  <span class="e">they outrank it</span>
+  excluded at ingest  →  <span class="o">the rule from 02 / incident</span></pre></div>
+        <div class="note">The excerpt is from rag.py in the project repository; the corpus rule is restated from the case record in 02 / incident.</div>
+      </div>
+    </div>
+    <div class="build"><div><span class="i">01</span><span class="k">Discovery</span><span class="v">Started from the operator's problem: the research is the advantage, but 25 documents can't be re-read for every question.</span><span class="tool">Lead Central research library</span></div>
+<div><span class="i">02</span><span class="k">Corpus</span><span class="v">25 of Lead Central's own documents bundled into corpus/, sanitized first: money, emails and phone numbers replaced with placeholders.</span><span class="tool">Markdown · corpus/SOURCES.md</span></div>
+<div><span class="i">03</span><span class="k">Chunking</span><span class="v">Markdown split on its headers first, so each chunk keeps its section; then size-split at 1,000 characters with 150 overlap. Symbol-only fragments are dropped — they embed to the zero vector and poison L2 retrieval.</span><span class="tool">LangChain text splitters</span></div>
+<div><span class="i">04</span><span class="k">Embeddings</span><span class="v">Two backends behind one interface: scikit-learn TF-IDF with no key, OpenAI text-embedding-3-small with one. Each chunk is embedded with its document and section prepended.</span><span class="tool">scikit-learn · OpenAI</span></div>
+<div><span class="i">05</span><span class="k">Index</span><span class="v">FAISS IndexFlatL2, persisted to disk with save_local / load_local. Current build: 933 chunks.</span><span class="tool">FAISS</span></div>
+<div><span class="i">06</span><span class="k">Hybrid retrieval</span><span class="v">Vector ranking alone diluted exact terms in the table-heavy feed maps, so a BM25 keyword ranking is fused in with Reciprocal Rank Fusion.</span><span class="tool">FAISS · rank-bm25 · RRF</span></div>
+<div><span class="i">07</span><span class="k">Answering</span><span class="v">Extractive by default: the top passages, verbatim, with citations — no text generated, so no answer can be fabricated. Generative mode answers only from the retrieved passages.</span><span class="tool">gpt-4o-mini (optional)</span></div>
+<div><span class="i">08</span><span class="k">Interfaces</span><span class="v">A CLI for the terminal and an HTTP server — ask page plus JSON API — on Python's standard library only.</span><span class="tool">ask.py · server.py</span></div>
+<div><span class="i">09</span><span class="k">Tests</span><span class="v">21 key-free tests: the document that contains the answer must be the document retrieved, with rank-#1 assertions for five flagship questions. The suite caught the manifest defect.</span><span class="tool">pytest</span></div>
+<div><span class="i">10</span><span class="k">Second backend</span><span class="v">OpenAI mode wired behind one environment variable; the index-rebuild caveat documented in the README. Implemented and wired — not exercised in the verified run.</span><span class="tool">OPENAI_API_KEY</span></div></div>
+  <div class="section-end"><span>summary</span><p>The same process connects a real corpus, hybrid retrieval, cited answers and a test suite that keeps its one failure in the open.</p></div>
+</div>
+</div></section>
+
+<div class="close" id="status"><div class="wrap">
+<div class="shead"><div class="no">07 / status</div><div><h2>Built, tested, and shipped.</h2></div></div>
+<div class="body close-layout">
+ <div><p>The RAG agent is built and tested locally and shipped to GitHub: 20 of 21 tests passing, with the one failure documented in 02 / incident rather than hidden. It is pre-revenue Forward Deployed Engineering proof work — Build 8 of the sprint — architected, directed and operated by me with AI&#8209;assisted development.</p></div>
+ <div class="links">
+  <a href="https://github.com/Nanadoum81/LangChain-Rag-Agent">→ GitHub repository</a>
+  <a href="https://www.linkedin.com/in/emmanuel-nanadoum-7971b7a8">→ LinkedIn</a>
+  <a href="https://leadcentralaz.com/">→ leadcentralaz.com</a>
+ </div>
+</div>
+</div></div>
+
+<footer class="lcx-footer lv-footer" aria-label="Lead Central footer">
+  <div class="lv-inner">
+    <div class="lv-top">
+      <div class="lv-brand">
+        <a class="lv-logo" href="/" aria-label="Lead Central home"><img src="/assets/brand/lead-central-logo-v2-white.png?v=20261231-v2" alt="Lead Central" width="1430" height="380" loading="lazy"></a>
+        <p>New permit leads every morning, delivered straight to your own CRM. Live in 27 markets across 16 states.</p>
+      </div>
+      <div class="lv-actions"><div class="lcx-social lv-social" aria-label="Lead Central social media"><a href="https://www.linkedin.com/company/lead-central-one/" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="Lead Central on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5V17M7.5 7.2v.1M11.5 17v-6.5M11.5 13c0-3.3 5-3.3 5 0v4"/></svg></a><a href="https://www.facebook.com/leadcentralaz" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Lead Central on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21v-8h3l.5-3.5H14V7.4c0-1 .4-1.7 1.8-1.7H18V2.6A20 20 0 0 0 15.2 2C12 2 10.5 4 10.5 7v2.5H7.5V13h3v8"/></svg></a><a href="https://www.instagram.com/leadcentral.az/" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Lead Central on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a></div><a class="lv-cta" href="/subscribe.html">Get started <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="lv-cols">
+      <nav aria-label="Footer Platform"><div class="lv-title">Platform</div>
+        <a href="/demo/workspace/">See the CRM</a>
+        <a href="/demo/">Sample leads</a>
+        <a href="/case/">How it works</a>
+        <a href="/coverage-map/">Coverage map</a>
+      </nav>
+      <nav aria-label="Footer Feeds & Plans"><div class="lv-title">Feeds &amp; Plans</div>
+        <a href="/permit-central.html">Permit Central</a>
+        <a href="/authority-leads.html">Authority Leads</a>
+        <a href="/code-enforcement.html">Code Enforcement</a>
+        <a href="/licensee-directory.html">Licensee Directory</a>
+        <a href="/#pricing">Pricing</a>
+      </nav>
+      <nav aria-label="Footer Company"><div class="lv-title">Company</div>
+        <a href="/case-study/">Case study</a>
+        <a href="https://www.linkedin.com/in/emmanuel-nanadoum-7971b7a8" target="_blank" rel="noopener noreferrer">Founder</a>
+        <a href="/#markets">Markets</a>
+        <a href="/dashboard/dashboard.html">Markets dashboard</a>
+      </nav>
+      <nav aria-label="Footer Account"><div class="lv-title">Account</div>
+        <a href="/crm/">Client login</a>
+        <a href="/subscribe.html">Subscribe</a>
+        <a href="/demo/workspace/">Preview your workspace</a>
+        <a href="/index.html#interest">Request a quote</a>
+      </nav>
+    </div>
+    <div class="lv-bottom"><p>Every lead is a public record with its city or agency, permit or case number, and issue date, so you can verify it on the official portal. Lead Central is not affiliated with any government agency. Payment is by official Lead Central invoice, payable by ACH bank transfer or domestic wire.</p><p>© 2026/2027 Lead Central</p></div>
+  </div>
+</footer>
+<script>
+(function(){
+ function alignProduct(){
+  const panel=document.querySelector('.product-note');
+  const shot=document.querySelector('.digest-figure .shot');
+  const print=window.matchMedia('print').matches;
+  if(!panel||!shot)return;
+  panel.style.marginBottom='0';
+  if(window.innerWidth>900||print){
+   const digest=document.querySelector('.digest-figure');
+   const cap=digest.querySelector('figcaption');
+   panel.style.alignSelf='stretch';
+   panel.style.marginBottom=(digest.getBoundingClientRect().bottom-shot.getBoundingClientRect().bottom)+'px';
+  }else{
+   panel.style.alignSelf='';
+  }
+ }
+ window.addEventListener('load',alignProduct);
+ window.addEventListener('resize',alignProduct);
+ window.addEventListener('beforeprint',alignProduct);
+ alignProduct();
+})();
+</script>
+<script src="/case-study/assets/motion.js?v=20261231-national" defer></script>
+<script src="/assets/lead-central-vibrant.js?v=20261231-v1" defer></script>
 </body>
 </html>
