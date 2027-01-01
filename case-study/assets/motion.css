@@ -1,0 +1,74 @@
+/* Case study motion. Content is fully visible by default. */
+.bar{position:relative}
+.scroll-progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;z-index:60;overflow:hidden;background:transparent}
+.scroll-progress>span{display:block;width:100%;height:100%;background:#B8862D;transform:scaleX(0);transform-origin:0 50%}
+.scroll-progress.pinned{position:fixed;top:0;bottom:auto;background:rgba(17,17,17,.06)}
+
+.tick{display:inline-grid;vertical-align:baseline;white-space:pre;font-variant-numeric:tabular-nums;line-height:inherit}
+.tick::before{content:attr(data-reserve);grid-area:1/1;visibility:hidden}
+.tick>span{grid-area:1/1;text-align:inherit}
+
+@media screen and (prefers-reduced-motion:no-preference){
+ html.motion{scroll-behavior:smooth}
+ .motion-pending{opacity:0}
+ .motion-in{animation:lc-reveal .7s cubic-bezier(.2,.7,.2,1) var(--motion-delay,0ms) both}
+ .motion-pending:focus-within,.motion-pending:focus{opacity:1;animation:none}
+ .shead{position:relative}
+ .shead::after{content:"";position:absolute;left:0;top:-1px;width:88px;height:2px;background:#B8862D;transform:scaleX(0);transform-origin:left center;pointer-events:none}
+ .shead.motion-in::after{animation:lc-rule 1.4s cubic-bezier(.2,.7,.2,1) both}
+ @media(max-width:640px){.shead::after{left:calc(50% - 44px);transform-origin:center}}
+
+ .live-shot{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease,border-color .28s ease}
+ .live-cue,.footer-cta,.links a,.bar nav a{transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+ .bar nav a[aria-current="location"]{color:var(--ink);box-shadow:0 3px 0 -2px #B8862D}
+ @media(hover:hover) and (pointer:fine){
+  .live-shot:hover{transform:translateY(-5px);border-color:#9C9C96;box-shadow:0 16px 30px -14px rgba(17,17,17,.32)}
+  .live-cue:hover{box-shadow:0 3px 0 -2px currentColor}
+  .footer-cta:hover{transform:translateY(-2px)}
+ }
+ .live-shot:focus-visible{outline:2px solid #B8862D;outline-offset:3px;box-shadow:0 16px 30px -14px rgba(17,17,17,.32)}
+
+ .bars i.bar-wait{opacity:.15;transform:scaleY(.02);transform-origin:bottom}
+ .bars i.bar-grow{animation:lc-bar .75s cubic-bezier(.2,.7,.2,1) both}
+
+ .stages>div.step-wait{opacity:.55}
+ .stages>div.step-wait,.diagram .mp-input.step-wait,.diagram .mp-node.step-wait,.diagram svg .step-wait{opacity:.5}
+ .stages>div.step-lit{animation:lc-step 1.25s ease both}
+ .diagram .mp-input.step-lit,.diagram .mp-node.step-lit{animation:lc-step 1.25s ease both}
+ .diagram svg rect.step-lit{animation:lc-svg-rect 1.25s ease both}
+ .diagram svg .step-lit:not(rect){animation:lc-fade .45s ease both}
+ .diagram .mp-arrow{transition:border-color .3s ease}
+ .trend>div.drop-lit{animation:lc-drop 1.1s ease}
+ .trend>div.recover-lit{animation:lc-recover 1.1s ease}
+ .runlog .ln.line-pulse{animation:lc-log 1s ease}
+}
+
+@keyframes lc-reveal{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes lc-bar{from{opacity:.2;transform:scaleY(.02)}to{opacity:1;transform:scaleY(1)}}
+@keyframes lc-step{
+ 0%{opacity:.5;background-color:var(--panel);box-shadow:inset 0 2px 0 transparent}
+ 25%{opacity:1;background-color:#E5F0E7;box-shadow:inset 0 2px 0 #1E7A3C}
+ 100%{opacity:1;background-color:var(--panel);box-shadow:inset 0 2px 0 transparent}
+}
+@keyframes lc-svg-rect{
+ 0%{opacity:.45;fill:#F8F8F7;stroke:#111}
+ 25%{opacity:1;fill:#DCEBDF;stroke:#1E7A3C}
+ 100%{opacity:1;fill:#F8F8F7;stroke:#111}
+}
+@keyframes lc-fade{from{opacity:.45}to{opacity:1}}
+@keyframes lc-drop{0%,100%{background-color:transparent}30%{background-color:rgba(179,38,30,.10)}}
+@keyframes lc-recover{0%,100%{background-color:transparent}30%{background-color:rgba(30,122,60,.10)}}
+@keyframes lc-log{0%{background-color:rgba(184,134,45,.22)}100%{background-color:transparent}}
+
+@media print{
+ .scroll-progress{display:none!important}
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .motion-pending,.step-wait,.bar-wait{opacity:1!important;transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .motion-pending,.step-wait,.bar-wait{opacity:1!important;transform:none!important}
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+@keyframes lc-rule{0%{transform:scaleX(0);opacity:1}40%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
