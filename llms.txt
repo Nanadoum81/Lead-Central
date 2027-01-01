@@ -1,6 +1,6 @@
 # Lead Central
 
-> Lead Central delivers public-record leads to contractors across the U.S., in the markets we cover. Every lead business, under one roof: fresh, verified leads pulled from public records and delivered to the businesses that act on them first.
+> Lead Central delivers public-record leads to contractors across the U.S. Lead Central is live in 27 markets across 16 states. Every lead business, under one roof: fresh, verified leads pulled from public records and delivered to the businesses that act on them first.
 
 ## Businesses
 - [Permit Central](https://leadcentralaz.com/permit-central.html): yesterday's building permits for your trade and cities, in your inbox at 7 AM.
@@ -11,3 +11,11 @@
 ## Contact
 - Website: https://leadcentralaz.com/
 - LinkedIn: https://www.linkedin.com/company/lead-central-one/
+- Facebook: https://www.facebook.com/leadcentralaz
+- Instagram: https://www.instagram.com/leadcentral.az/
+
+## Explore
+- [CRM preview](https://leadcentralaz.com/demo/workspace/): preview with masked sample leads, no sign-in required.
+- [Case study](https://leadcentralaz.com/case-study/)
+- [Subscribe](https://leadcentralaz.com/subscribe.html)
+- [Client login](https://leadcentralaz.com/crm/)

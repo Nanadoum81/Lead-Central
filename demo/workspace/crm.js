@@ -313,7 +313,7 @@
     return '<div class="bars">' + bars.map(function (b) { return '<div class="bar"><span>' + esc(b[0]) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(b[1] / max * 100)) + '%"></i></span><span class="n">' + b[1].toLocaleString('en-US') + '</span></div>'; }).join('') + '</div>';
   }
   function renderMarkets() {
-    $('#main').innerHTML = '<div class="page-head"><div><p class="eyebrow">Coverage</p><h1>Markets</h1><p class="sub">Permit leads for contractors across the U.S. These are the markets with verified permit data behind this workspace.</p></div><div class="head-actions"><a class="btn primary" href="#leads">Browse leads</a></div></div>' +
+    $('#main').innerHTML = '<div class="page-head"><div><p class="eyebrow">Coverage</p><h1>Markets</h1><p class="sub">Lead Central is live in 27 markets across 16 states. This preview shows sample leads from Arizona, Hartford CT and New York City.</p></div><div class="head-actions"><a class="btn primary" href="#leads">Browse leads</a></div></div>' +
       '<div class="market-grid">' + MARKETS.map(function (m) {
         var i = MARKET_INFO[m]; var n = LEADS.filter(function (l) { return l.market === m; }).length;
         return '<article class="market"><div class="mh"><div class="st">' + esc(i.st) + '</div><h2>' + esc(i.name) + '</h2></div><div class="mb">' +
@@ -332,17 +332,10 @@
   function renderAccount() {
     var p = state.profile;
     var saved = LEADS.filter(isSaved).length;
-    $('#main').innerHTML = '<div class="page-head"><div><p class="eyebrow">Account</p><h1>Account &amp; plan</h1><p class="sub">Your company details, lead preferences and plan.</p></div></div>' +
+    $('#main').innerHTML = '<div class="page-head"><div><p class="eyebrow">Account</p><h1>Account &amp; plan</h1><p class="sub">Preview workspace and available plans.</p></div></div>' +
       '<div class="acct-grid">' +
       '<section class="box"><h2>Company</h2><div class="profile"><span class="avatar" id="profAvatar">SW</span><div><b id="profName" style="font-size:17px;color:var(--navy)">' + esc(p.company || 'Sample workspace') + '</b><div class="muted" id="profSub">' + esc(p.trade || 'Lead Feed sample') + '</div></div></div>' +
-      '<form id="profForm" class="form-grid" novalidate>' +
-      '<div class="field"><label for="pCompany">Company name</label><input id="pCompany" value="' + esc(p.company || '') + '" placeholder="Your company"></div>' +
-      '<div class="field"><label for="pContact">Contact name</label><input id="pContact" value="' + esc(p.contact || '') + '" placeholder="Your name"></div>' +
-      '<div class="field"><label for="pEmail">Email for the morning digest</label><input id="pEmail" type="email" value="' + esc(p.email || '') + '" placeholder="you@company.com"></div>' +
-      '<div class="field"><label for="pTrade">Primary trade</label><select id="pTrade">' + options(TRADES, p.trade || '', 'Choose a trade') + '</select></div>' +
-      '<div class="field full"><label for="pArea">Territory</label><input id="pArea" value="' + esc(p.area || '') + '" placeholder="City, county or metro"></div>' +
-      '<div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">Save details</button><span class="saved-note" id="profSaved"></span></div>' +
-      '</form><p class="note" style="margin:12px 0 0">Saving sends your company details and lead preferences to Lead Central and keeps a copy in this browser.</p></section>' +
+      '<p class="note">This is a preview with masked sample leads. Subscribe to get your own workspace.</p><a class="btn primary" href="/subscribe.html">Get your own workspace &rarr;</a></section>' +
       '<section class="box"><h2>Workspace summary</h2><div class="kv" style="margin-top:0">' +
       '<div class="k">Plan</div><div>Lead Feed · sample workspace</div>' +
       '<div class="k">Leads in file</div><div>' + LEADS.length + ' public permit records</div>' +
@@ -352,39 +345,13 @@
       '</div><a class="btn" href="#saved">Open saved leads</a></section>' +
       '</div>' +
       '<section class="box"><h2>Plans</h2><div class="plans">' +
-      '<div class="plan current"><span class="tag">Shown in this sample</span><h3>Lead Feed</h3><div class="price">$149<small>/mo</small></div><div class="note">or $1,490/yr</div><ul><li>One trade, one exclusive territory</li><li>Morning permit digest</li><li>Lead workspace and CSV export</li></ul><a class="btn primary" href="https://leadcentralaz.com/subscribe.html?plan=lead-feed">Order Lead Feed</a></div>' +
-      '<div class="plan"><h3>Lead Feed Metro</h3><div class="price">$299<small>/mo</small></div><div class="note">or $2,990/yr</div><ul><li>One trade across a full metro</li><li>Morning permit digest</li><li>Lead workspace and CSV export</li></ul><a class="btn" href="https://leadcentralaz.com/subscribe.html?plan=metro">Order Metro</a></div>' +
-      '<div class="plan"><h3>Lead System</h3><div class="price">$2,500<small> setup</small></div><div class="note">+ $497/mo</div><ul><li>Lead feed plus follow-up system</li><li>Built and run for your company</li></ul><a class="btn" href="https://leadcentralaz.com/subscribe.html?plan=lead-system">Order Lead System</a></div>' +
+      '<div class="plan current"><span class="tag">Shown in this sample</span><h3>Lead Feed</h3><div class="price">$149<small>/mo</small></div><div class="note">or $1,490/yr</div><ul><li>One trade, one exclusive territory</li><li>Morning permit digest</li><li>Your own CRM workspace, new leads every morning</li><li>Search, filters, notes and CSV export</li></ul><a class="btn primary" href="https://leadcentralaz.com/subscribe.html?plan=lead-feed">Order Lead Feed</a></div>' +
+      '<div class="plan"><h3>Lead Feed Metro</h3><div class="price">$299<small>/mo</small></div><div class="note">or $2,990/yr</div><ul><li>One trade across a full metro</li><li>Morning permit digest</li><li>Your own CRM workspace, new leads every morning</li><li>Search, filters, notes and CSV export</li></ul><a class="btn" href="https://leadcentralaz.com/subscribe.html?plan=metro">Order Metro</a></div>' +
+      '<div class="plan"><h3>Lead System</h3><div class="price">$2,500<small> setup</small></div><div class="note">+ $497/mo</div><ul><li>Lead feed plus follow-up system</li><li>Automated follow-up</li><li>Built and run for your company</li></ul><a class="btn" href="https://leadcentralaz.com/subscribe.html?plan=lead-system">Order Lead System</a></div>' +
       '<div class="plan"><h3>Revenue System</h3><div class="price">Custom<small> quote</small></div><div class="note">Scoped to your company</div><ul><li>Full lead-to-revenue setup</li><li>Quoted after a short call</li></ul><a class="btn" href="https://leadcentralaz.com/subscribe.html?plan=revenue">Request a quote</a></div>' +
       '</div>' +
       '<div class="invoice-note"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><div><b>Payment by official invoice.</b> After you order, Lead Central emails you an official invoice, payable by ACH or wire. Nothing is charged on this page.</div></div>' +
       '</section>';
-    $('#profForm').onsubmit = function (e) {
-      e.preventDefault();
-      var form = this;
-      var button = form.querySelector('button[type="submit"]');
-      var msg = $('#profSaved');
-      var profile = { company: $('#pCompany').value.trim(), contact: $('#pContact').value.trim(), email: $('#pEmail').value.trim(), trade: $('#pTrade').value, area: $('#pArea').value.trim() };
-      if (!profile.contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
-        msg.textContent = 'Please enter your contact name and a valid email.';
-        return;
-      }
-      if (button.disabled) return;
-      button.disabled = true;
-      msg.textContent = 'Sending your details…';
-      window.LC_FORMS.profile(form, profile).then(function (ok) {
-        button.disabled = false;
-        if (!ok) { msg.textContent = window.LC_FORMS.failureText(form); return; }
-        state.profile = profile;
-        save();
-        msg.textContent = 'Details saved and sent to Lead Central';
-        var c = profile.company;
-        $('#profName').textContent = c || 'Sample workspace';
-        $('#profSub').textContent = profile.trade || 'Lead Feed sample';
-        $('#profAvatar').textContent = initials(c || 'Sample workspace');
-        updateSideAcct();
-      });
-    };
   }
   function initials(s) { return s.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); }
   function updateSideAcct() {
