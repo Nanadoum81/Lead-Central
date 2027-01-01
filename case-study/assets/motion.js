@@ -199,7 +199,7 @@
      if(!t.began){t.began=true;if(opts.onStart)opts.onStart();}
      const p=Math.min(1,(now-t.begin)/t.duration);
      if(p>=1){finish();return;}
-     const eased=opts.drop?(p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2):1-Math.pow(1-p,3);
+     const eased=1-Math.pow(1-p,3);
      set(Math.round(from+(to-from)*eased));
    }
    Object.assign(t,{start,finish,update});
@@ -264,7 +264,7 @@
    if(text.includes('phoenix permits=')){
      if(date==='Dec 26')opts={delay:200,duration:700};
      if(date==='Dec 27')opts={delay:550,duration:700};
-     if(date==='Dec 28')opts={from:689,drop:true,delay:1250,duration:850};
+     if(date==='Dec 28')return; // Show the outage value statically.
      if(date==='Dec 29')opts={from:0,delay:2200,duration:1000};
    }else if(date==='Dec 29'&&text.includes('[ingest]')){
      opts={delay:2400,duration:1200};
@@ -278,7 +278,7 @@
    heroTickers.push(...simple(content,opts));
  });
 
- // Play the hero's outage and recovery in chronological order.
+ // Count up the hero's positive values in chronological order.
  onView($('.runlog'),heroTickers);
 
  // Diagram counts.
@@ -296,7 +296,8 @@
    const name=cells[0].textContent.trim();
    const value=cells[1];
    if(!/^\d[\d,]*$/.test(value.textContent.trim()))return;
-   const opts=name==='Phoenix'?{from:689,drop:true,delay:700,duration:1000}:{delay:100+Math.min(i,10)*45};
+   if(name==='Phoenix')return; // Show the outage value statically.
+   const opts={delay:100+Math.min(i,10)*45};
    onView(row,simple(value,opts));
  });
 
