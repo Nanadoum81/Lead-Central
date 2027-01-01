@@ -48,6 +48,11 @@
   var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
   function animate(el, to) {
+    if (document.querySelector('script[src*="/assets/lead-central-vibrant.js"]')) {
+      el.setAttribute('data-v', to);
+      el.textContent = fmt(to);
+      return;
+    }
     var from = Number(el.getAttribute('data-v') || 0);
     el.setAttribute('data-v', to);
     if (reduce || from === to) { el.textContent = fmt(to); return; }

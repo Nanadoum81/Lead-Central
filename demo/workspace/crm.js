@@ -100,14 +100,20 @@
     return '<option value="">' + esc(allLabel) + '</option>' + list.map(function (v) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
   }
 
+  function syncNational() {
+    if (window.LCNational) {
+      queueMicrotask(function () { if (window.LCNational.sync) window.LCNational.sync(); });
+    }
+  }
   function statsHtml(rows) {
+    syncNational();
     var saved = LEADS.filter(isSaved).length;
     var markets = uniq(rows.map(function (l) { return l.market; })).length;
     var valued = rows.filter(function (l) { return l.value != null; }).length;
     var newest = rows.map(function (l) { return l.issued; }).sort().pop();
     return '<div class="stats">' +
       '<div class="stat accent"><div class="k">Leads in view</div><div class="v">' + rows.length + '</div><div class="d">of ' + LEADS.length + ' in this sample file</div></div>' +
-      '<div class="stat"><div class="k">Markets</div><div class="v">' + markets + '</div><div class="d">' + esc(uniq(rows.map(function (l) { return l.market; })).join(' · ') || 'None') + '</div></div>' +
+      '<div class="stat"><div class="k">Live markets nationwide</div><div class="v" data-national="markets">27</div><div class="d">Across <span data-national="states">16</span> states</div></div>' +
       '<div class="stat"><div class="k">Newest permit</div><div class="v" style="font-size:24px;padding-top:4px">' + (newest ? fmtDate(newest) : '—') + '</div><div class="d">Issue date on the city record</div></div>' +
       '<div class="stat"><div class="k">Saved &amp; worked</div><div class="v">' + saved + '</div><div class="d">' + valued + (valued === 1 ? ' lead' : ' leads') + ' in view ' + (valued === 1 ? 'lists' : 'list') + ' a job value</div></div>' +
       '</div>';

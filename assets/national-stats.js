@@ -70,7 +70,19 @@
     var d=build(payload);d.kind=kind;current=d;
     fill();
   }
-  window.LCNational={fill:fill};
+  window.LCNational={fill:fill,sync:function(){
+    if(!current)return;
+    document.querySelectorAll('[data-national]').forEach(function(el){
+      var k=el.getAttribute('data-national');
+      if(typeof current[k]==='number'){
+        var v=fmt(current[k]);
+        if(!el.hasAttribute('data-source') || el.textContent!==v){
+          // A visible counter may still be animating; only initialize new elements.
+          if(!el.hasAttribute('data-source')){el.textContent=v;el.setAttribute('data-source',current.kind);}
+        }
+      }
+    });
+  }};
   function get(url,opts) {
     var c=window.AbortController?new AbortController():null;
     var timer=setTimeout(function(){if(c)c.abort();},8000);
