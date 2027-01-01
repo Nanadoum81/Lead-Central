@@ -35,9 +35,9 @@
       return [tx + scale * (p[0] - c[0]), ty - scale * (p[1] - c[1])];
     };
   }
-  var P_US = proj('conic', 96, 0, 38.7, 1070, 480, 250);
-  var P_AK = proj('conic', 154, 0, 58.9, 1070 * 0.35, 480 - 0.307 * 1070, 250 + 0.201 * 1070);
-  var P_HI = proj('eq', 157, 0, 20.7, 1070, 480 - 0.205 * 1070, 250 + 0.212 * 1070);
+  var P_US = proj('conic', 96, -0.6, 38.7, 1300, 487.5, 305);
+  var P_AK = proj('conic', 154, 0, 58.9, 1300 * 0.35, 487.5 - 0.307 * 1300, 305 + 0.201 * 1300);
+  var P_HI = proj('eq', 157, 0, 20.7, 1300, 487.5 - 0.205 * 1300, 305 + 0.212 * 1300);
   function cityXY(market, state) {
     var ll = CITY_LL[market];
     if (!ll) return null;
@@ -140,7 +140,7 @@
       return '<h3>All live markets</h3><p class="sub">' + t.markets + ' live markets in ' + t.states + ' states</p>' +
         '<div class="lm-mini"><div><b>' + fmt(t.total) + '</b><span>Permit leads</span></div><div><b>' + fmt(t.h24) + '</b><span>Today or yesterday</span></div><div><b>' + fmt(t.d7) + '</b><span>Last 7 days</span></div></div>' +
         '<p class="sub" style="margin-bottom:6px"><b>Top markets by permit leads</b></p><ul class="lm-mk">' + top.map(function (m) {
-          return '<li><div class="r1"><span>' + esc(m.name) + '</span><b>' + fmt(m.total) + '</b></div><div class="bar"><i style="width:' + Math.max(4, Math.round(m.total / max * 100)) + '%"></i></div><div class="r2">' + fmt(m.d7) + ' in the last 7 days · ' + fmt(m.h24) + ' today or yesterday</div></li>';
+          return '<li><div class="r1"><span>' + esc(m.name) + '</span><b>' + fmt(m.total) + '</b></div><div class="lm-bar"><i style="width:' + Math.max(4, Math.round(m.total / max * 100)) + '%"></i></div><div class="r2">' + fmt(m.d7) + ' in the last 7 days · ' + fmt(m.h24) + ' today or yesterday</div></li>';
         }).join('') + '</ul><p class="lm-note">Counts are totals only. Addresses, permit numbers and contact details are available to subscribers.</p>';
     }
     var s = model.states[selected];
@@ -150,7 +150,7 @@
     return '<h3>' + esc(NAMES[selected] || selected) + '</h3><p class="sub">' + mks.length + ' live market' + (mks.length === 1 ? '' : 's') + ' · ' + fmt(s.total) + ' permit leads</p>' +
       '<div class="lm-mini"><div><b>' + fmt(s.total) + '</b><span>Permit leads</span></div><div><b>' + fmt(s.h24) + '</b><span>Today or yesterday</span></div><div><b>' + fmt(s.d7) + '</b><span>Last 7 days</span></div></div>' +
       '<ul class="lm-mk">' + mks.map(function (m) {
-        return '<li><div class="r1"><span>' + esc(m.name) + '</span><b>' + fmt(m.total) + '</b></div><div class="bar"><i style="width:' + Math.max(4, Math.round(m.total / mx * 100)) + '%"></i></div><div class="r2">' + fmt(m.d7) + ' in the last 7 days · ' + fmt(m.h24) + ' today or yesterday</div></li>';
+        return '<li><div class="r1"><span>' + esc(m.name) + '</span><b>' + fmt(m.total) + '</b></div><div class="lm-bar"><i style="width:' + Math.max(4, Math.round(m.total / mx * 100)) + '%"></i></div><div class="r2">' + fmt(m.d7) + ' in the last 7 days · ' + fmt(m.h24) + ' today or yesterday</div></li>';
       }).join('') + '</ul>' +
       '<p class="sub" style="margin-bottom:6px"><b>Leads by trade</b></p><div class="lm-trades">' + trades.map(function (tr) { return '<span>' + esc(tr) + ' · ' + fmt(s.trades[tr]) + '</span>'; }).join('') + '</div>' +
       '<p class="lm-note">Counts are totals only. Addresses, permit numbers and contact details are available to subscribers.</p>';
